@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uniteam Training Center - OGI Department Schedule & Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Realtime Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom scrollbar for smooth horizontal scrolling on tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 3px solid #1e40af;
+            color: #1e40af;
+            font-weight: 600;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white;
+            }
+            .print-full {
+                width: 100% !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- LOGIN SCREEN OVERLAY (PORTAL STYLE WITH ROLE TABS)        -->
+    <!-- ========================================================= -->
+    <div id="login-screen" class="fixed inset-0 bg-[#eef2f6] z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-[28px] shadow-[0_20px_50px_rgba(15,23,42,0.12)] max-w-[400px] w-full overflow-hidden border border-slate-200/80 my-auto">
+            
+            <!-- Dark Navy Top Branding Section -->
+            <div class="bg-[#0d1829] text-white px-7 pt-8 pb-7 flex flex-col items-center">
+                <div class="flex items-center justify-center gap-4">
+                    <!-- White Rounded Emblem Box with Official Uniteam Gear Logo -->
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-md shrink-0 p-1.5 border border-slate-100">
+                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Uniteam Logo">
+                            <defs>
+                                <clipPath id="ut-top-clip-login">
+                                    <rect x="0" y="0" width="200" height="96" />
+                                </clipPath>
+                                <clipPath id="ut-bot-clip-login">
+                                    <rect x="0" y="104" width="200" height="96" />
+                                </clipPath>
+                                <g id="ut-gear-ring-login">
+                                    <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" stroke-width="24" />
+                                    <g fill="currentColor">
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(0 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(24 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(48 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(72 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(108 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(132 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(156 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(180 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(204 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(228 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(252 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(288 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(312 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(336 100 100)" />
+                                    </g>
+                                </g>
+                            </defs>
+                            <!-- Upper Dark Navy Gear Half -->
+                            <g clip-path="url(#ut-top-clip-login)" style="color: #2c2d4d;">
+                                <use href="#ut-gear-ring-login" />
+                            </g>
+                            <!-- Lower Red Gear Half -->
+                            <g clip-path="url(#ut-bot-clip-login)" style="color: #c83228;">
+                                <use href="#ut-gear-ring-login" />
+                            </g>
+                            <!-- Bold Black 'ut' Monogram -->
+                            <g fill="#111827">
+                                <!-- Letter 'u' -->
+                                <path d="M56 76 H74 V111 C74 116 77 119 82 119 C87 119 90 116 90 111 V76 H108 V129 H90 V122 C86 127 80 130 73 130 C62 130 56 123 56 111 Z" />
+                                <!-- Letter 't' with angled top -->
+                                <path d="M113 68 L131 58 V76 H144 V86 H131 V113 C131 118 134 120 139 120 C141 120 143 119.5 144 119 V129 C141 130 137 130.5 133 130.5 C120 130.5 113 124 113 112 V86 H106 V76 H113 Z" />
+                            </g>
+                        </svg>
+                    </div>
+                    <!-- Large Blue Brand Title -->
+                    <div class="text-left">
+                        <h2 class="text-3xl sm:text-[34px] font-black tracking-tight text-[#1d7dfa] leading-none">UNITEAM</h2>
+                        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase mt-1">Training Center</p>
+                    </div>
+                </div>
+
+                <!-- Spaced Subtitle -->
+                <p class="text-[11px] font-semibold tracking-[0.26em] text-slate-200 uppercase mt-5 text-center">
+                    OGI TRAINING PORTAL
+                </p>
+
+                <!-- Subtle Cloud Sync Pill -->
+                <div class="mt-3">
+                    <span id="login-cloud-status" class="text-[10px] bg-white/10 text-amber-300 border border-white/10 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Connecting to Cloud...
+                    </span>
+                </div>
+            </div>
+
+            <!-- White Lower Form Section -->
+            <form onsubmit="handleUserLogin(event)" class="p-6 sm:p-7 space-y-4">
+                
+                <!-- Segmented Role Switcher: Section Lead vs Instructor -->
+                <div class="bg-[#eef1f5] p-1.5 rounded-2xl grid grid-cols-2 gap-1">
+                    <button type="button" id="login-tab-lead" onclick="selectLoginRole('lead')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all bg-white text-[#1d7dfa] shadow-sm">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Section Lead</span>
+                    </button>
+                    <button type="button" id="login-tab-instructor" onclick="selectLoginRole('instructor')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-500 hover:text-slate-700">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span>Instructor</span>
+                    </button>
+                </div>
+
+                <!-- Error Alert Box (Matches Reference Soft Red Banner) -->
+                <div id="login-error-box" class="hidden p-3.5 rounded-xl bg-[#fdf2f2] border border-[#f8d7da] text-[#b91c1c] text-xs font-medium flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 text-sm shrink-0"></i>
+                    <span id="login-error-text" class="leading-relaxed">Section Lead login failed. Please check Username and Password.</span>
+                </div>
+
+                <!-- Username Field -->
+                <div>
+                    <input type="text" id="login-username" required autocomplete="username" placeholder="Section Lead ID / Username" class="w-full px-4 py-3.5 bg-white border border-slate-400 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#1d7dfa] focus:border-[#1d7dfa] outline-none transition">
+                </div>
+
+                <!-- Password Field -->
+                <div class="relative">
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••" class="w-full px-4 pr-11 py-3.5 bg-white border border-slate-400 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#1d7dfa] focus:border-[#1d7dfa] outline-none transition">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600" title="Show/Hide Password">
+                        <i id="login-eye-icon" class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+
+                <!-- Royal Blue Submit Button -->
+                <button type="submit" id="login-submit-btn" class="w-full bg-[#1565d8] hover:bg-[#1152b3] active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm tracking-wide">
+                    Access Portal
+                </button>
+
+                <!-- Quick Test Hint (Click to Auto-Fill) -->
+                <div class="pt-1 text-center text-[11px] text-slate-500 flex items-center justify-center gap-2 flex-wrap">
+                    <span>Quick Fill:</span>
+                    <button type="button" onclick="quickFillLogin('lead', 'ogi2026', 'lead')" class="text-[#1565d8] hover:underline font-semibold">Section Lead</button>
+                    <span class="text-slate-300">|</span>
+                    <button type="button" onclick="quickFillLogin('kh', '1234', 'instructor')" class="text-[#0e7c86] hover:underline font-semibold">Instructor (KH)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white w-10 h-10 p-1 rounded-lg flex items-center justify-center shadow shrink-0">
+                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Uniteam Logo">
+                            <defs>
+                                <clipPath id="ut-top-clip-nav">
+                                    <rect x="0" y="0" width="200" height="96" />
+                                </clipPath>
+                                <clipPath id="ut-bot-clip-nav">
+                                    <rect x="0" y="104" width="200" height="96" />
+                                </clipPath>
+                                <g id="ut-gear-ring-nav">
+                                    <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" stroke-width="24" />
+                                    <g fill="currentColor">
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(0 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(24 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(48 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(72 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(108 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(132 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(156 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(180 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(204 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(228 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(252 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(288 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(312 100 100)" />
+                                        <rect x="91" y="6" width="18" height="22" rx="2" transform="rotate(336 100 100)" />
+                                    </g>
+                                </g>
+                            </defs>
+                            <g clip-path="url(#ut-top-clip-nav)" style="color: #2c2d4d;">
+                                <use href="#ut-gear-ring-nav" />
+                            </g>
+                            <g clip-path="url(#ut-bot-clip-nav)" style="color: #c83228;">
+                                <use href="#ut-gear-ring-nav" />
+                            </g>
+                            <g fill="#111827">
+                                <path d="M56 76 H74 V111 C74 116 77 119 82 119 C87 119 90 116 90 111 V76 H108 V129 H90 V122 C86 127 80 130 73 130 C62 130 56 123 56 111 Z" />
+                                <path d="M113 68 L131 58 V76 H144 V86 H131 V113 C131 118 134 120 139 120 C141 120 143 119.5 144 119 V129 C141 130 137 130.5 133 130.5 C120 130.5 113 124 113 112 V86 H106 V76 H113 Z" />
+                            </g>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg leading-tight">Uniteam Training Center</h1>
+                        <div class="flex items-center gap-2">
+                            <p class="text-xs text-blue-200 font-medium">OGI Department • Training Management</p>
+                            <span id="cloud-status" class="text-[10px] bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Connecting...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center space-x-1 sm:space-x-3">
+                    <!-- Logged-in User Profile & Role Badge -->
+                    <div id="user-profile-badge" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-blue-950/70 border border-blue-700/60 text-xs">
+                        <i id="role-icon" class="fa-solid fa-user-check text-amber-400"></i>
+                        <div class="leading-tight">
+                            <span id="logged-user-name" class="font-bold text-white block">Guest</span>
+                            <span id="role-label" class="text-[10px] text-amber-300 font-semibold uppercase">Instructor View</span>
+                        </div>
+                    </div>
+
+                    <button onclick="switchTab('schedule')" id="nav-schedule" class="px-3 py-2 rounded-md text-sm font-medium bg-blue-800 text-white flex items-center gap-2 transition">
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <span class="hidden sm:inline">Weekly Schedule</span>
+                        <span class="sm:hidden">Schedule</span>
+                    </button>
+                    <button onclick="switchTab('analytics')" id="nav-analytics" class="px-3 py-2 rounded-md text-sm font-medium text-blue-200 hover:bg-blue-800 hover:text-white flex items-center gap-2 transition">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span class="hidden sm:inline">Performance Dashboard</span>
+                        <span class="sm:hidden">Analytics</span>
+                    </button>
+                    <button onclick="switchTab('settings')" id="nav-settings" class="lead-only hidden px-3 py-2 rounded-md text-sm font-medium text-blue-200 hover:bg-blue-800 hover:text-white flex items-center gap-2 transition">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span class="hidden sm:inline">Setup & Users</span>
+                        <span class="sm:hidden">Setup</span>
+                    </button>
+                    <button onclick="handleUserLogout()" class="px-2.5 py-2 rounded-md text-xs font-semibold bg-red-600/90 hover:bg-red-600 text-white flex items-center gap-1.5 transition" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden md:inline">Logout</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: WEEKLY SCHEDULE BUILDER (SECTION LEAD WORKSPACE)   -->
+        <!-- ========================================================= -->
+        <section id="tab-schedule" class="space-y-6">
+            
+            <!-- Control Bar (Week Selector & Action Buttons) -->
+            <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 no-print">
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <label for="year-selector" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar text-blue-700"></i> Year:
+                    </label>
+                    <select id="year-selector" onchange="changeYear(this.value)" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 font-bold min-w-[100px]">
+                        <!-- Populated dynamically via JS: 2026 onward -->
+                    </select>
+
+                    <label for="week-selector" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-week text-blue-700"></i> Week:
+                    </label>
+                    <select id="week-selector" onchange="changeWeek(this.value)" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 font-semibold min-w-[130px]">
+                        <!-- Populated via JS: Week-1 to Week-52 -->
+                    </select>
+                    <span id="week-date-hint" class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1.5 rounded-md font-medium border border-blue-100">
+                        Year 2026 • Mon - Sun (Parallel Courses View)
+                    </span>
+                </div>
+
+                <!-- Action Buttons for Section Lead -->
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                    <button onclick="openAddModal()" class="lead-only hidden bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-plus"></i> Assign Course & Instructors
+                    </button>
+                    <button onclick="openShareModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-share-nodes"></i> Share to Group
+                    </button>
+                    <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-3 py-2.5 rounded-lg border border-slate-300 flex items-center gap-2 transition" title="Print or Save as PDF">
+                        <i class="fa-solid fa-print"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Print Header (Only visible when printing) -->
+            <div class="hidden print:block text-center mb-4">
+                <h2 class="text-xl font-bold text-slate-900">Uniteam Training Center - OGI Department</h2>
+                <p id="print-week-title" class="text-sm font-semibold text-slate-700">Weekly Training Schedule (2026 • Week-1)</p>
+            </div>
+
+            <!-- Official OGI Training Operations Weekly Schedule Card -->
+            <div class="bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden print-full">
+                
+                <!-- Top Navy & Teal Header Banner (Matches OGI Official Template) -->
+                <div class="flex flex-col sm:flex-row justify-between items-stretch bg-[#0d223f] text-white">
+                    <div class="p-4 sm:px-6 sm:py-4 flex flex-col justify-center">
+                        <h2 class="text-lg sm:text-2xl font-extrabold tracking-wide uppercase">WEEKLY TRAINING SCHEDULE</h2>
+                        <p id="schedule-banner-subtitle" class="text-xs sm:text-sm font-semibold text-slate-200 mt-0.5 tracking-wide">
+                            OGI TRAINING OPERATIONS • Dec 29 – Jan 4, 2026
+                        </p>
+                    </div>
+                    <div class="bg-[#0e7c86] px-6 sm:px-10 py-3 sm:py-4 flex items-center justify-center sm:min-w-[230px]">
+                        <span id="schedule-banner-week" class="text-xl sm:text-3xl font-extrabold tracking-wider uppercase text-white">
+                            WEEK 1
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Schedule Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[1120px] border-t border-slate-300">
+                        <thead>
+                            <tr class="text-white text-xs font-extrabold uppercase tracking-wider">
+                                <th class="py-3 px-3.5 bg-[#0d223f] border-r border-slate-400 w-36 text-center">DAY / DATE</th>
+                                <th class="py-3 px-2.5 bg-[#0e7c86] border-r border-slate-400 w-24 text-center">DELEGATES</th>
+                                <th class="py-3 px-2.5 bg-[#0e7c86] border-r border-slate-400 w-20 text-center">ROOM</th>
+                                <th class="py-3 px-3.5 bg-[#0d223f] border-r border-slate-400 w-64 text-center">COURSE / ELEMENT</th>
+                                <th class="py-3 px-3.5 bg-[#0d223f] border-r border-slate-400 w-56 text-center">INSTRUCTOR</th>
+                                <th class="py-3 px-2 bg-[#0e7c86] border-r border-slate-400 w-16 text-center">AM</th>
+                                <th class="py-3 px-2 bg-[#0e7c86] border-r border-slate-400 w-16 text-center">PM</th>
+                                <th class="py-3 px-3.5 bg-[#0d223f] w-64 text-center">REMARKS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-table-body" class="divide-y divide-slate-400 text-xs sm:text-sm">
+                            <!-- Dynamically populated by Day (Monday - Friday + Weekend OT rows under Friday/Weekend) -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Legend & Daily Check Responsible Person Section -->
+                <div class="p-4 sm:px-6 bg-slate-50/70 border-t border-slate-300 space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] font-bold text-slate-600">
+                        <span class="uppercase tracking-wider text-[#0d223f]">DAILY CHECK RESPONSIBLE PERSON</span>
+                        <div class="flex items-center gap-3">
+                            <span><strong class="text-[#0e7c86]">T</strong> = Theory</span>
+                            <span><strong class="text-[#0e7c86]">P</strong> = Practical</span>
+                            <span><strong class="text-[#0e7c86]">TL</strong> = Thanlyin Training Ground</span>
+                        </div>
+                    </div>
+
+                    <!-- Monday to Friday Daily Check Grid -->
+                    <div id="daily-check-grid" class="grid grid-cols-2 sm:grid-cols-5 border border-slate-300 rounded-md overflow-hidden bg-white text-center text-xs font-extrabold">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+
+                    <!-- Compliance Reminder Banner -->
+                    <div class="bg-[#fdf2e9] border border-[#e6b08a] rounded-md px-4 py-2 text-center text-xs font-semibold text-slate-800">
+                        <span class="text-[#c06014] font-extrabold uppercase">COMPLIANCE REMINDER •</span>
+                        Daily checks must be completed before 10:00. Weekly course checklists must be completed on Friday.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Helper Footer Info -->
+            <div class="flex flex-wrap justify-between items-center text-xs text-slate-500 px-1 no-print gap-2">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span>* Section Lead အနေဖြင့် ဇယားတစ်တန်းချင်းစီ သို့မဟုတ် <b>Daily Check</b> အကွက်များကို နှိပ်၍ အလွယ်တကူ ပြင်ဆင်နိုင်ပါသည်။</span>
+                </div>
+                <div id="role-helper-hint">
+                    * လက်ရှိ <b>Instructor View Mode</b> ဖြစ်ပါသည်။ Schedule များကို ကြည့်ရှုခြင်းနှင့် Group သို့ ရှယ်ခြင်းများ ပြုလုပ်နိုင်ပါသည်။
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: REALTIME PERFORMANCE ANALYTICS DASHBOARD           -->
+        <!-- ========================================================= -->
+        <section id="tab-analytics" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-blue-700"></i> Instructor Teaching Performance (Realtime)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">နှစ်အလိုက် Week-1 မှ Week-52 အထိ သင်ကြားပြီးသော မှတ်တမ်းများနှင့် Weekend Overtime များကို အချိန်နှင့်တပြေးညီ တွက်ချက်ပြသထားပါသည်။</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <label for="analytics-year-filter" class="text-xs font-semibold text-slate-600">Year:</label>
+                        <select id="analytics-year-filter" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-lg p-2 font-bold">
+                            <!-- Populated dynamically via JS: 2026 onward + All Years -->
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label for="analytics-instructor-filter" class="text-xs font-semibold text-slate-600">Instructor:</label>
+                        <select id="analytics-instructor-filter" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-lg p-2 font-semibold">
+                            <option value="ALL">All Instructors (အားလုံး)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-500 uppercase">Total Sessions</span>
+                    <div id="kpi-total-sessions" class="text-2xl font-bold text-blue-900 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-xs font-semibold text-indigo-600 uppercase">Theory Sessions</span>
+                    <div id="kpi-theory-sessions" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-xs font-semibold text-emerald-600 uppercase">Practical Sessions</span>
+                    <div id="kpi-practical-sessions" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+                </div>
+                <div class="bg-amber-50 p-4 rounded-xl shadow-sm border border-amber-300">
+                    <span class="text-xs font-bold text-amber-800 uppercase flex items-center gap-1">
+                        <i class="fa-solid fa-clock"></i> Weekend Overtime
+                    </span>
+                    <div id="kpi-overtime-sessions" class="text-2xl font-bold text-amber-700 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 col-span-2 lg:col-span-1">
+                    <span class="text-xs font-semibold text-slate-500 uppercase">Scheduled Weeks</span>
+                    <div id="kpi-active-weeks" class="text-2xl font-bold text-slate-800 mt-1">0 / 52</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Regular vs. Weekend Overtime by Instructor</h3>
+                    <div class="h-64">
+                        <canvas id="instructorChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Sessions Distribution by OGI Course</h3>
+                    <div class="h-64">
+                        <canvas id="courseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Matrix Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800">Instructor & Course Breakdown (သင်ကြားမှု အသေးစိတ်ဇယား)</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+                                <th class="p-3.5 font-bold">Instructor</th>
+                                <th class="p-3.5 font-bold">Course Name</th>
+                                <th class="p-3.5 font-bold text-center">Theory</th>
+                                <th class="p-3.5 font-bold text-center">Practical</th>
+                                <th class="p-3.5 font-bold text-center bg-amber-100/70 text-amber-900">Weekend OT</th>
+                                <th class="p-3.5 font-bold text-center">Total Count</th>
+                                <th class="p-3.5 font-bold">Weeks Taught</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analytics-table-body" class="divide-y divide-slate-200">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+    <!-- MODAL 1: ADD / EDIT SCHEDULE ENTRY (OGI TEMPLATE FORMAT)  -->
+    <!-- ========================================================= -->
+    <div id="session-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="bg-[#0d223f] text-white px-5 py-4 flex justify-between items-center">
+                <h3 id="modal-title" class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-plus text-teal-400"></i> Assign Course & Operations Entry
+                </h3>
+                <button onclick="closeModal('session-modal')" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveCourseDaySchedule(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="edit-entry-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Day (နေ့ရက်)</label>
+                        <select id="form-day" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-semibold">
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday (Weekend OT)</option>
+                            <option value="Sunday">Sunday (Weekend OT)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Delegates (သင်တန်းသား)</label>
+                        <input type="text" id="form-delegates" placeholder="e.g. 7 or 16" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Room / Location</label>
+                        <input type="text" id="form-room" list="room-suggestions" placeholder="e.g. 104, 101, TL" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-semibold">
+                        <datalist id="room-suggestions">
+                            <option value="104">
+                            <option value="101">
+                            <option value="TL">
+                            <option value="Pool">
+                            <option value="Fire Ground">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Course / Element (သင်တန်း / ဘာသာရပ်)</label>
+                    <input type="text" id="form-course" list="course-suggestions" required placeholder="Select or type Course / Element (e.g. T-BOSIET / Safety Induction)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-semibold">
+                    <datalist id="course-suggestions">
+                        <!-- Populated via JS -->
+                    </datalist>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-slate-700">Instructor(s) (သင်ကြားမည့် ဆရာများ)</label>
+                        <select id="quick-add-instructor" onchange="appendInstructorName(this.value); this.value='';" class="bg-blue-50 border border-blue-200 text-blue-800 rounded px-2 py-0.5 text-[11px] font-semibold">
+                            <option value="">+ Quick Insert Instructor</option>
+                        </select>
+                    </div>
+                    <input type="text" id="form-instructor" required placeholder="e.g. KH  or  TMZ / SNA / MKK  or  TMZ (D1-TH, D2-KH, H-HT)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-semibold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-teal-50/70 border border-teal-200">
+                    <div>
+                        <label class="block text-xs font-bold text-teal-900 mb-1">AM Session (မနက်ပိုင်း)</label>
+                        <select id="form-am-code" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-bold text-slate-800">
+                            <option value="">-- None (မရှိ) --</option>
+                            <option value="T">T (Theory)</option>
+                            <option value="P">P (Practical)</option>
+                            <option value="T/P">T/P (Theory & Practical)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-teal-900 mb-1">PM Session (နေ့ခင်းပိုင်း)</label>
+                        <select id="form-pm-code" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-bold text-slate-800">
+                            <option value="">-- None (မရှိ) --</option>
+                            <option value="T">T (Theory)</option>
+                            <option value="P">P (Practical)</option>
+                            <option value="T/P">T/P (Theory & Practical)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-slate-700">Remarks / Assessment / Checklist Note</label>
+                        <label class="flex items-center gap-1.5 text-[11px] font-bold text-red-700 cursor-pointer">
+                            <input type="checkbox" id="form-remark-highlight" class="rounded text-red-600 focus:ring-red-500">
+                            <span>Highlight Red (အရေးကြီးမှတ်ချက်)</span>
+                        </label>
+                    </div>
+                    <textarea id="form-remark" rows="2" placeholder="e.g. Performance Appraisal (FS) - TH (10am)  or  All course checklists must be completed..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs"></textarea>
+                </div>
+
+                <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+                    <button type="button" id="btn-delete-session" onclick="deleteCourseDaySessions()" class="hidden text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg text-xs font-semibold">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Delete Entry
+                    </button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('session-modal')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg text-xs font-bold bg-[#0d223f] hover:bg-blue-900 text-white shadow">Save Entry</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: SHARE TO GROUP (FORMATTED TEXT FOR VIBER/TEAMS)  -->
+    <!-- ========================================================= -->
+    <div id="share-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+            <div class="bg-emerald-700 text-white px-5 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-share-nodes"></i> Share Weekly Schedule to Group
+                </h3>
+                <button onclick="closeModal('share-modal')" class="text-emerald-200 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600">အောက်ပါစာသားကို Copy ကူးပြီး Viber / Telegram / Teams Group ထဲသို့ တိုက်ရိုက် Paste ချ၍ ရှယ်နိုင်ပါသည်-</p>
+                <textarea id="share-text-output" rows="12" readonly class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('share-modal')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Close</button>
+                    <button type="button" onclick="copyShareText()" class="px-5 py-2.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow flex items-center gap-2">
+                        <i class="fa-regular fa-copy"></i> Copy to Clipboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: EDIT DAILY CHECK RESPONSIBLE PERSON (MON - FRI)  -->
+    <!-- ========================================================= -->
+    <div id="remark-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="bg-[#0e7c86] text-white px-5 py-4 flex justify-between items-center">
+                <h3 id="remark-modal-title" class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check"></i> Daily Check Responsible Person
+                </h3>
+                <button onclick="closeModal('remark-modal')" class="text-teal-100 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveDailyChecks(event)" class="p-5 space-y-3.5">
+                <p class="text-xs text-slate-600">Monday မှ Friday အထိ နေ့စဉ် မနက် ၁၀:၀၀ မတိုင်မီ Daily Check စစ်ဆေးရမည့် တာဝန်ခံများကို သတ်မှတ်ပါ-</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">MONDAY</label>
+                        <input type="text" id="dc-Monday" placeholder="e.g. TMZ" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-bold uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">TUESDAY</label>
+                        <input type="text" id="dc-Tuesday" placeholder="e.g. KH" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-bold uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">WEDNESDAY</label>
+                        <input type="text" id="dc-Wednesday" placeholder="e.g. TH" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-bold uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">THURSDAY</label>
+                        <input type="text" id="dc-Thursday" placeholder="e.g. HT" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-bold uppercase">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">FRIDAY</label>
+                        <input type="text" id="dc-Friday" placeholder="e.g. TC" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-bold uppercase">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('remark-modal')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-xs font-bold bg-[#0e7c86] hover:bg-teal-800 text-white shadow">Save Daily Checks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message">Saved successfully!</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC & REALTIME STATE MANAGEMENT              -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. CLOUD DATABASE SETUP (Connected to your uniteam-ogi-schedule Firebase project)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'uniteam-ogi-schedule';
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyCO8OWjdpMUMGBXNbijXb-ywnvRkP2Lkvs",
+            authDomain: "uniteam-ogi-schedule.firebaseapp.com",
+            projectId: "uniteam-ogi-schedule",
+            storageBucket: "uniteam-ogi-schedule.firebasestorage.app",
+            messagingSenderId: "169667382498",
+            appId: "1:169667382498:web:f1a4dd0e9492ada00a62bb",
+            measurementId: "G-SBGQJ6FYB3"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Default fallback data (used if DB is initially empty)
+        const DEFAULT_COURSES = [
+            "T-BOSIET / Safety Induction",
+            "First Aid",
+            "FiFi",
+            "CSE",
+            "TEMPSC (T)",
+            "HUET + CA-EBS (Shallow Water)",
+            "Sea Survival / TEMPSC (P)",
+            "T-FOET + CA-EBS (Shallow Water)",
+            "T-HUET + CA-EBS (Shallow Water)",
+            "AFF (PTTEP) - SAT",
+            "AFF (PTTEP) - SUN"
+        ];
+
+        const DEFAULT_INSTRUCTORS = [
+            "KH",
+            "TMZ",
+            "SNA",
+            "MKK",
+            "TH",
+            "TC",
+            "HT",
+            "Dr. TMA"
+        ];
+
+        const DEFAULT_USERS = [
+            { username: "lead", password: "ogi2026", fullName: "OGI Section Lead", role: "lead" },
+            { username: "kh", password: "1234", fullName: "Instructor KH", role: "instructor" },
+            { username: "tmz", password: "1234", fullName: "Instructor TMZ", role: "instructor" },
+            { username: "sna", password: "1234", fullName: "Instructor SNA", role: "instructor" },
+            { username: "mkk", password: "1234", fullName: "Instructor MKK", role: "instructor" },
+            { username: "th", password: "1234", fullName: "Instructor TH", role: "instructor" },
+            { username: "tc", password: "1234", fullName: "Instructor TC", role: "instructor" }
+        ];
+
+        const SAMPLE_SCHEDULES = [
+            { id: "ogi_w1_1", year: "2026", week: "Week-1", day: "Monday", delegates: "7", room: "104", course: "T-BOSIET / Safety Induction", instructor: "KH", amCode: "T", pmCode: "", remark: "", remarkHighlight: false, order: 1 },
+            { id: "ogi_w1_2", year: "2026", week: "Week-1", day: "Monday", delegates: "", room: "", course: "First Aid", instructor: "Dr. TMA", amCode: "", pmCode: "T/P", remark: "Performance Appraisal (FS) - TH (10am)", remarkHighlight: false, order: 2 },
+            { id: "ogi_w1_3", year: "2026", week: "Week-1", day: "Monday", delegates: "", room: "", course: "FiFi", instructor: "TC", amCode: "", pmCode: "T/P", remark: "Performance Appraisal (FS) - KH (2pm)", remarkHighlight: false, order: 3 },
+            { id: "ogi_w1_4", year: "2026", week: "Week-1", day: "Monday", delegates: "16", room: "101", course: "CSE", instructor: "SNA / TMZ / MKK", amCode: "T", pmCode: "T", remark: "", remarkHighlight: false, order: 4 },
+            { id: "ogi_w1_5", year: "2026", week: "Week-1", day: "Tuesday", delegates: "7", room: "104", course: "TEMPSC (T)", instructor: "SNA", amCode: "T", pmCode: "", remark: "", remarkHighlight: false, order: 5 },
+            { id: "ogi_w1_6", year: "2026", week: "Week-1", day: "Tuesday", delegates: "", room: "", course: "HUET + CA-EBS (Shallow Water)", instructor: "TMZ (D1-TH, D2-KH, H-HT)", amCode: "T", pmCode: "P", remark: "Performance Appraisal (FS) - SNA (3pm)", remarkHighlight: false, order: 6 },
+            { id: "ogi_w1_7", year: "2026", week: "Week-1", day: "Wednesday", delegates: "7", room: "104", course: "Sea Survival / TEMPSC (P)", instructor: "KH / TH / MKK", amCode: "T/P", pmCode: "", remark: "", remarkHighlight: false, order: 7 },
+            { id: "ogi_w1_8", year: "2026", week: "Week-1", day: "Wednesday", delegates: "16", room: "101", course: "CSE", instructor: "SNA / TC", amCode: "P", pmCode: "P", remark: "Performance Appraisal (FS) - TMZ (2pm)", remarkHighlight: false, order: 8 },
+            { id: "ogi_w1_9", year: "2026", week: "Week-1", day: "Thursday", delegates: "6", room: "104", course: "T-FOET + CA-EBS (Shallow Water)", instructor: "TH (D1-MKK, D2-KH, H-HT)", amCode: "T", pmCode: "P", remark: "", remarkHighlight: false, order: 9 },
+            { id: "ogi_w1_10", year: "2026", week: "Week-1", day: "Friday", delegates: "1", room: "104", course: "T-HUET + CA-EBS (Shallow Water)", instructor: "TMZ / SNA / MKK", amCode: "T", pmCode: "P", remark: "Performance Assessment - TMZ (CA-EBS)", remarkHighlight: true, order: 10 },
+            { id: "ogi_w1_11", year: "2026", week: "Week-1", day: "Saturday", delegates: "7", room: "TL", course: "AFF (PTTEP) - SAT", instructor: "KH / TC / Dr. TMA", amCode: "T", pmCode: "T/P", remark: "No. 5 - TC", remarkHighlight: false, order: 11 },
+            { id: "ogi_w1_12", year: "2026", week: "Week-1", day: "Sunday", delegates: "7", room: "TL", course: "AFF (PTTEP) - SUN", instructor: "KH / TMZ / TC / Dr. TMA", amCode: "P", pmCode: "P", remark: "All course checklists must be completed for Week 1.", remarkHighlight: false, order: 12 }
+        ];
+
+        let courses = [...DEFAULT_COURSES];
+        let instructors = [...DEFAULT_INSTRUCTORS];
+        let userAccounts = [...DEFAULT_USERS];
+        let schedules = [];
+        let dailyChecksMap = {}; // { "2026|||Week-1": { Monday: "TMZ", Tuesday: "KH", ... } }
+
+        let currentYear = "2026";
+        let currentWeek = "Week-1";
+        let selectedLoginRole = "lead"; // 'lead' or 'instructor'
+        let loggedInUser = null;
+        let isSectionLead = false;
+
+        const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        const WEEKEND_DAYS = ['Saturday', 'Sunday'];
+
+        let instructorChartInstance = null;
+        let courseChartInstance = null;
+
+        // Helper: Calculate exact dates for Mon-Sun of a given year and Week-N
+        function getWeekDatesArray(yearStr, weekStr) {
+            const year = parseInt(yearStr, 10) || 2026;
+            const weekNum = parseInt(weekStr.replace('Week-', ''), 10) || 1;
+            const jan1 = new Date(year, 0, 1);
+            const dayOfWeek = jan1.getDay(); // 0=Sun, 1=Mon
+            const diffToMonday = dayOfWeek === 0 ? 1 : (dayOfWeek === 1 ? 0 : 8 - dayOfWeek);
+            const firstMonday = new Date(year, 0, 1 + diffToMonday);
+            const weekStart = new Date(firstMonday);
+            weekStart.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
+
+            return DAYS.map((dayName, idx) => {
+                const d = new Date(weekStart);
+                d.setDate(weekStart.getDate() + idx);
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mmm = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+                return {
+                    day: dayName,
+                    dateObj: d,
+                    shortDate: `${dd} ${mmm} ${d.getFullYear()}`
+                };
+            });
+        }
+
+        function getWeekDateRangeLabel(yearStr, weekStr) {
+            const dates = getWeekDatesArray(yearStr, weekStr);
+            const mon = dates[0].dateObj;
+            const fri = dates[4].dateObj;
+            const monDay = mon.getDate();
+            const friDay = fri.getDate();
+            const monMonth = mon.toLocaleDateString('en-US', { month: 'long' });
+            const friMonth = fri.toLocaleDateString('en-US', { month: 'long' });
+            if (monMonth === friMonth) {
+                return `${monDay}–${friDay} ${friMonth} ${fri.getFullYear()}`;
+            }
+            return `${monDay} ${monMonth} – ${friDay} ${friMonth} ${fri.getFullYear()}`;
+        }
+
+        function populateYearSelectors() {
+            const startYear = 2026;
+            const maxEndYear = Math.max(2040, new Date().getFullYear() + 10);
+            const yearSet = new Set();
+            for (let y = startYear; y <= maxEndYear; y++) {
+                yearSet.add(String(y));
+            }
+            schedules.forEach(s => {
+                if (s.year && parseInt(s.year, 10) >= startYear) {
+                    yearSet.add(String(s.year));
+                }
+            });
+            const years = Array.from(yearSet).sort((a, b) => Number(a) - Number(b));
+
+            const scheduleYearSel = document.getElementById('year-selector');
+            if (scheduleYearSel) {
+                scheduleYearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+                scheduleYearSel.value = currentYear;
+            }
+
+            const analyticsYearSel = document.getElementById('analytics-year-filter');
+            if (analyticsYearSel) {
+                const prevAnalyticsVal = analyticsYearSel.value || currentYear;
+                analyticsYearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + `<option value="ALL">All Years (2026+)</option>`;
+                analyticsYearSel.value = (prevAnalyticsVal === 'ALL' || years.includes(prevAnalyticsVal)) ? prevAnalyticsVal : currentYear;
+            }
+        }
+
+        function updateYearWeekBadges() {
+            const rangeText = getWeekDateRangeLabel(currentYear, currentWeek);
+            const weekNum = currentWeek.replace('Week-', '');
+            const hintEl = document.getElementById('week-date-hint');
+            if (hintEl) {
+                hintEl.textContent = `${rangeText}`;
+            }
+            const bannerSub = document.getElementById('schedule-banner-subtitle');
+            if (bannerSub) {
+                bannerSub.textContent = `OGI TRAINING OPERATIONS • ${rangeText}`;
+            }
+            const bannerWeek = document.getElementById('schedule-banner-week');
+            if (bannerWeek) {
+                bannerWeek.textContent = `WEEK ${weekNum}`;
+            }
+            const printTitle = document.getElementById('print-week-title');
+            if (printTitle) {
+                printTitle.textContent = `Weekly Training Schedule (${currentYear} • ${currentWeek} | ${rangeText})`;
+            }
+        }
+
+        // 2. INITIALIZATION & AUTHENTICATION
+        async function initApp() {
+            populateYearSelectors();
+            populateWeekSelector();
+            // Listener 1B: Shared Daily Check Responsible Persons
+            const remarksDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ogi_settings', 'daily_checks');
+            onSnapshot(remarksDocRef, async (docSnap) => {
+                if (docSnap.exists()) {
+                    dailyChecksMap = docSnap.data().entries || {};
+                } else {
+                    dailyChecksMap = {
+                        "2026|||Week-1": {
+                            Monday: "TMZ",
+                            Tuesday: "KH",
+                            Wednesday: "TH",
+                            Thursday: "HT",
+                            Friday: "TC"
+                        }
+                    };
+                    await setDoc(remarksDocRef, { entries: dailyChecksMap });
+                }
+                renderScheduleGrid();
+            }, (err) => {
+                console.error("Daily checks sync error:", err);
+            });
+
+            // Listener 2: Shared Weekly Schedules (Live across all Section Leads & Instructors)
+            const schedulesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules');
+            onSnapshot(schedulesColRef, async (snapshot) => {
+                if (snapshot.empty && !window._seededSchedules) {
+                    window._seededSchedules = true;
+                    for (const item of SAMPLE_SCHEDULES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules', item.id), item);
+                    }
+                    return;
+                }
+
+                schedules = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    // Normalize legacy records seamlessly
+                    let amCode = data.amCode !== undefined ? data.amCode : (data.time === 'Morning' ? (data.type === 'Practical' ? 'P' : 'T') : '');
+                    let pmCode = data.pmCode !== undefined ? data.pmCode : (data.time === 'Afternoon' ? (data.type === 'Theory' ? 'T' : 'P') : '');
+                    schedules.push({
+                        id: docSnap.id,
+                        year: data.year || "2026",
+                        week: data.week || "Week-1",
+                        day: data.day || "Monday",
+                        delegates: data.delegates || "",
+                        room: data.room || "",
+                        course: data.course || "",
+                        instructor: data.instructor || "",
+                        amCode,
+                        pmCode,
+                        remark: data.remark || data.topic || "",
+                        remarkHighlight: !!data.remarkHighlight,
+                        order: data.order || 99
+                    });
+                });
+
+                populateYearSelectors();
+                renderScheduleGrid();
+                const analyticsTab = document.getElementById('tab-analytics');
+                if (analyticsTab && !analyticsTab.classList.contains('hidden')) {
+                    renderAnalytics();
+                }
+            }, (err) => {
+                console.error("Schedules sync error:", err);
+                updateCloudStatus(false, "Permission Error");
+            });
+        }
+
+        function populateWeekSelector() {
+            const selector = document.getElementById('week-selector');
+            if (!selector) return;
+            selector.innerHTML = '';
+            for (let i = 1; i <= 52; i++) {
+                const opt = document.createElement('option');
+                opt.value = `Week-${i}`;
+                opt.textContent = `Week-${i}`;
+                selector.appendChild(opt);
+            }
+            selector.value = currentWeek;
+        }
+
+        function populateDropdowns() {
+            const courseSuggestions = document.getElementById('course-suggestions');
+            const quickInstSelect = document.getElementById('quick-add-instructor');
+            const filterInstSelect = document.getElementById('analytics-instructor-filter');
+
+            if (courseSuggestions) {
+                courseSuggestions.innerHTML = courses.map(c => `<option value="${c}">`).join('');
+            }
+            const instOptions = instructors.map(i => `<option value="${i}">${i}</option>`).join('');
+            if (quickInstSelect) {
+                quickInstSelect.innerHTML = `<option value="">+ Insert Instructor</option>` + instOptions;
+            }
+            if (filterInstSelect) {
+                const prevVal = filterInstSelect.value || 'ALL';
+                filterInstSelect.innerHTML = `<option value="ALL">All Instructors (အားလုံး)</option>` + instOptions;
+                filterInstSelect.value = prevVal;
+            }
+        }
+
+        window.appendInstructorName = function(name) {
+            if (!name) return;
+            const input = document.getElementById('form-instructor');
+            if (!input) return;
+            const current = input.value.trim();
+            input.value = current ? `${current} / ${name}` : name;
+        };
+                    await setDoc(remarksDocRef, { entries: weeklyRemarks });
+                }
+                renderScheduleGrid();
+            }, (err) => {
+                console.error("Remarks sync error:", err);
+            });
+
+            // Listener 2: Shared Weekly Schedules (Live across all Section Leads & Instructors)
+            const schedulesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules');
+            onSnapshot(schedulesColRef, async (snapshot) => {
+                if (snapshot.empty && !window._seededSchedules) {
+                    window._seededSchedules = true;
+                    for (const item of SAMPLE_SCHEDULES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules', item.id), { year: "2026", ...item });
+                    }
+                    return;
+                }
+
+                schedules = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    schedules.push({ id: docSnap.id, year: data.year || "2026", ...data });
+                });
+
+                populateYearSelectors();
+                renderScheduleGrid();
+                const analyticsTab = document.getElementById('tab-analytics');
+                if (analyticsTab && !analyticsTab.classList.contains('hidden')) {
+                    renderAnalytics();
+                }
+            }, (err) => {
+                console.error("Schedules sync error:", err);
+                updateCloudStatus(false, "Permission Error");
+            });
+        }
+
+        function populateWeekSelector() {
+            const selector = document.getElementById('week-selector');
+            if (!selector) return;
+            selector.innerHTML = '';
+            for (let i = 1; i <= 52; i++) {
+                const opt = document.createElement('option');
+                opt.value = `Week-${i}`;
+                opt.textContent = `Week-${i}`;
+                selector.appendChild(opt);
+            }
+            selector.value = currentWeek;
+        }
+
+        function populateDropdowns() {
+            const courseSelect = document.getElementById('form-course');
+            const amInstSelect = document.getElementById('form-am-instructor');
+            const pmInstSelect = document.getElementById('form-pm-instructor');
+            const remarkInstSelect = document.getElementById('remark-instructor');
+            const filterInstSelect = document.getElementById('analytics-instructor-filter');
+
+            if (courseSelect) {
+                courseSelect.innerHTML = courses.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+            const instOptions = instructors.map(i => `<option value="${i}">${i}</option>`).join('');
+            if (amInstSelect) amInstSelect.innerHTML = instOptions;
+            if (pmInstSelect) pmInstSelect.innerHTML = instOptions;
+            if (remarkInstSelect) remarkInstSelect.innerHTML = `<option value="">-- Select Responsible Instructor --</option>` + instOptions;
+            if (filterInstSelect) {
+                const prevVal = filterInstSelect.value || 'ALL';
+                filterInstSelect.innerHTML = `<option value="ALL">All Instructors (အားလုံး)</option>` + instOptions;
+                filterInstSelect.value = prevVal;
+            }
+        }
+
+        // 3. USER LOGIN / LOGOUT & ROLE ACCESS CONTROL
+        window.selectLoginRole = function(role) {
+            selectedLoginRole = role;
+            const leadTab = document.getElementById('login-tab-lead');
+            const instTab = document.getElementById('login-tab-instructor');
+            const userInput = document.getElementById('login-username');
+            const errBox = document.getElementById('login-error-box');
+
+            if (errBox) errBox.classList.add('hidden');
+
+            if (role === 'lead') {
+                if (leadTab) {
+                    leadTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all bg-white text-[#1d7dfa] shadow-sm";
+                }
+                if (instTab) {
+                    instTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-500 hover:text-slate-700";
+                }
+                if (userInput) userInput.placeholder = "Section Lead ID / Username";
+            } else {
+                if (instTab) {
+                    instTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all bg-white text-[#1d7dfa] shadow-sm";
+                }
+                if (leadTab) {
+                    leadTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-500 hover:text-slate-700";
+                }
+                if (userInput) userInput.placeholder = "Instructor ID / Username (e.g. kh, tmz)";
+            }
+        };
+
+        window.quickFillLogin = function(uname, pwd, role) {
+            selectLoginRole(role);
+            document.getElementById('login-username').value = uname;
+            document.getElementById('login-password').value = pwd;
+        };
+
+        window.togglePasswordVisibility = function() {
+            const pwdInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('login-eye-icon');
+            if (!pwdInput || !eyeIcon) return;
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.className = 'fa-regular fa-eye-slash';
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.className = 'fa-regular fa-eye';
+            }
+        };
+
+        window.handleUserLogin = function(e) {
+            e.preventDefault();
+            const uname = document.getElementById('login-username').value.trim().toLowerCase();
+            const pwd = document.getElementById('login-password').value.trim();
+            const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
+
+            const matchedUser = userAccounts.find(u => u.username.toLowerCase() === uname && u.password === pwd);
+
+            if (!matchedUser) {
+                const roleTitle = selectedLoginRole === 'lead' ? 'Section Lead' : 'Instructor';
+                errText.textContent = `${roleTitle} login failed. Please check Username and Password.`;
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            if (selectedLoginRole === 'lead' && matchedUser.role !== 'lead') {
+                errText.textContent = `Access denied. "${matchedUser.fullName}" is registered as an Instructor. Please switch to the Instructor tab.`;
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            loggedInUser = matchedUser;
+            isSectionLead = (matchedUser.role === 'lead');
+
+            document.getElementById('login-screen').classList.add('hidden');
+            applyRolePermissions();
+            renderScheduleGrid();
+            switchTab('schedule');
+            showToast(`Welcome, ${matchedUser.fullName}! (${isSectionLead ? 'Section Lead Mode' : 'Instructor View Mode'})`);
+        };
+
+        window.handleUserLogout = function() {
+            loggedInUser = null;
+            isSectionLead = false;
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error-box').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            applyRolePermissions();
+            showToast('Logged out successfully.');
+        };
+
+        window.switchTab = function(tabName) {
+            if (tabName === 'settings' && !isSectionLead) {
+                showToast('Only Section Lead can access Setup & User Accounts.');
+                return;
+            }
+            ['schedule', 'analytics', 'settings'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (sec) sec.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-blue-800', 'text-white');
+                    btn.classList.add('text-blue-200');
+                }
+            });
+
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('bg-blue-800', 'text-white');
+                activeBtn.classList.remove('text-blue-200');
+            }
+
+            if (tabName === 'analytics') {
+                renderAnalytics();
+            }
+        };
+
+        function applyRolePermissions() {
+            const roleIcon = document.getElementById('role-icon');
+            const roleLabel = document.getElementById('role-label');
+            const userNameEl = document.getElementById('logged-user-name');
+            const helperHint = document.getElementById('role-helper-hint');
+            const leadElements = document.querySelectorAll('.lead-only');
+
+            if (userNameEl) {
+                userNameEl.textContent = loggedInUser ? loggedInUser.fullName : 'Guest';
+            }
+
+            if (isSectionLead) {
+                if (roleIcon) roleIcon.className = "fa-solid fa-user-shield text-amber-400";
+                if (roleLabel) {
+                    roleLabel.textContent = "Section Lead (Edit Mode)";
+                    roleLabel.className = "text-[10px] text-amber-300 font-bold uppercase";
+                }
+                leadElements.forEach(el => el.classList.remove('hidden'));
+                if (helperHint) helperHint.innerHTML = `* လက်ရှိ <b>Section Lead Mode (${loggedInUser?.fullName})</b> ဖြစ်ပါသည်။ ဇယားကွက်များကို နှိပ်၍ အချိန်ဇယား ထပ်ဖြည့်ခြင်း / ပြင်ဆင်ခြင်း ပြုလုပ်နိုင်ပါသည်။`;
+            } else {
+                if (roleIcon) roleIcon.className = "fa-solid fa-eye text-emerald-400";
+                if (roleLabel) {
+                    roleLabel.textContent = "Instructor View (Read-Only)";
+                    roleLabel.className = "text-[10px] text-emerald-300 font-semibold uppercase";
+                }
+                leadElements.forEach(el => el.classList.add('hidden'));
+                if (helperHint) helperHint.innerHTML = `* လက်ရှိ <b>Instructor View Mode (${loggedInUser?.fullName || 'Viewer'})</b> ဖြစ်ပါသည်။ Schedule များကို ကြည့်ရှုခြင်းနှင့် Group သို့ ရှယ်ခြင်းများ ပြုလုပ်နိုင်ပါသည်။`;
+            }
+        }
+
+        // 4. SCHEDULE GRID RENDERING (COURSE-BY-COURSE PARALLEL VIEW) & CLOUD CRUD
+        window.changeYear = function(year) {
+            currentYear = year;
+            const analyticsYearFilter = document.getElementById('analytics-year-filter');
+            if (analyticsYearFilter && analyticsYearFilter.value !== 'ALL') {
+                analyticsYearFilter.value = year;
+            }
+            updateYearWeekBadges();
+            renderScheduleGrid();
+        };
+
+        window.changeWeek = function(week) {
+            currentWeek = week;
+            updateYearWeekBadges();
+            renderScheduleGrid();
+        };
+
+        function getRemarkForCourse(year, week, courseName) {
+            const fullKey = `${year}|||${week}|||${courseName}`;
+            if (weeklyRemarks[fullKey]) return weeklyRemarks[fullKey];
+            if (year === "2026" && weeklyRemarks[`${week}|||${courseName}`]) {
+                return weeklyRemarks[`${week}|||${courseName}`];
+            }
+            return null;
+        }
+
+        function renderScheduleGrid() {
+            const tbody = document.getElementById('schedule-table-body');
+            if (!tbody) return;
+
+            const weekSchedules = schedules.filter(s => (s.year || "2026") === currentYear && s.week === currentWeek);
+            
+            // Determine which courses are running this week (preserve configured course order + any custom course names)
+            const activeCourseSet = new Set(weekSchedules.map(s => s.course));
+            const runningCourses = [
+                ...courses.filter(c => activeCourseSet.has(c)),
+                ...Array.from(activeCourseSet).filter(c => !courses.includes(c))
+            ];
+
+            if (runningCourses.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="p-10 text-center text-slate-400">
+                            <i class="fa-regular fa-calendar-xmark text-3xl mb-2 block text-slate-300"></i>
+                            <p class="text-sm font-medium text-slate-600">${currentYear} • ${currentWeek} အတွက် သင်တန်းဇယား မထည့်ရသေးပါ။</p>
+                            ${isSectionLead ? `<button onclick="openAddModal()" class="mt-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm">+ Assign Course & Instructors</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = runningCourses.map((courseName, idx) => {
+                const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40';
+                const safeCourseAttr = courseName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                const dayCellsHtml = DAYS.map(day => {
+                    const isOvertime = WEEKEND_DAYS.includes(day);
+                    const amSession = weekSchedules.find(s => s.course === courseName && s.day === day && s.time === 'Morning');
+                    const pmSession = weekSchedules.find(s => s.course === courseName && s.day === day && s.time === 'Afternoon');
+
+                    const cellBg = isOvertime ? 'bg-amber-50/30 border-amber-200/70' : 'border-slate-200';
+                    const borderClass = 'border-r';
+
+                    if (!amSession && !pmSession) {
+                        if (isSectionLead) {
+                            return `
+                                <td class="p-2 ${borderClass} ${cellBg} align-top">
+                                    <div onclick="openCourseDayModal('${day}', '${safeCourseAttr}')" class="h-full min-h-[125px] border-2 border-dashed border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/30 transition cursor-pointer no-print">
+                                        <i class="fa-solid fa-plus text-xs mb-1"></i>
+                                        <span class="text-[11px] font-medium">Assign</span>
+                                    </div>
+                                </td>
+                            `;
+                        }
+                        return `<td class="p-2 ${borderClass} ${cellBg} align-top"><div class="min-h-[125px] flex items-center justify-center text-slate-300 text-xs">—</div></td>`;
+                    }
+
+                    const renderSlotBlock = (slot, label, slotColorClass) => {
+                        if (!slot) {
+                            return `
+                                <div class="p-1.5 rounded border border-dashed border-slate-200 text-[10px] text-slate-400 flex items-center justify-between">
+                                    <span class="font-bold">${label}</span>
+        // 4. SCHEDULE GRID RENDERING (OFFICIAL OGI OPERATIONS TABLE LAYOUT)
+        window.changeYear = function(year) {
+            currentYear = year;
+            const analyticsYearFilter = document.getElementById('analytics-year-filter');
+            if (analyticsYearFilter && analyticsYearFilter.value !== 'ALL') {
+                analyticsYearFilter.value = year;
+            }
+            updateYearWeekBadges();
+            renderScheduleGrid();
+        };
+
+        window.changeWeek = function(week) {
+            currentWeek = week;
+            updateYearWeekBadges();
+            renderScheduleGrid();
+        };
+
+        function renderScheduleGrid() {
+            const tbody = document.getElementById('schedule-table-body');
+            if (!tbody) return;
+
+            const weekSchedules = schedules
+                .filter(s => (s.year || "2026") === currentYear && s.week === currentWeek)
+                .sort((a, b) => (a.order || 99) - (b.order || 99));
+
+            const weekDates = getWeekDatesArray(currentYear, currentWeek);
+            const dateByDay = {};
+            weekDates.forEach(item => { dateByDay[item.day] = item.shortDate; });
+
+            const rowBlocksHtml = WEEKDAYS.map((dayName) => {
+                // Friday block also displays Saturday & Sunday Overtime rows seamlessly beneath Friday's date (just like the official OGI template)
+                const isFridayBlock = (dayName === 'Friday');
+                const dayEntries = isFridayBlock
+                    ? weekSchedules.filter(s => ['Friday', 'Saturday', 'Sunday'].includes(s.day))
+                    : weekSchedules.filter(s => s.day === dayName);
+
+                const isThursdayHighlight = (dayName === 'Thursday') ? 'bg-[#e1eff2]' : 'bg-white';
+
+                // Left DAY / DATE cell content
+                let dayDateHtml = `
+                    <div class="font-extrabold text-[#0d223f] uppercase text-xs sm:text-sm tracking-wide">${dayName}</div>
+                    <div class="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5">${dateByDay[dayName] || ''}</div>
+                `;
+                if (isFridayBlock) {
+                    const hasSat = dayEntries.some(e => e.day === 'Saturday');
+                    const hasSun = dayEntries.some(e => e.day === 'Sunday');
+                    if (hasSat || dayEntries.length > 0) {
+                        dayDateHtml += `<div class="text-[11px] sm:text-xs font-extrabold text-red-600 mt-1">${dateByDay['Saturday'] || ''}</div>`;
+                    }
+                    if (hasSun || dayEntries.length > 0) {
+                        dayDateHtml += `<div class="text-[11px] sm:text-xs font-extrabold text-red-600 mt-0.5">${dateByDay['Sunday'] || ''}</div>`;
+                    }
+                }
+
+                if (dayEntries.length === 0) {
+                    return `
+                        <tr class="border-b border-slate-400">
+                            <td class="p-3.5 border-r border-slate-400 ${isThursdayHighlight} align-middle">
+                                ${dayDateHtml}
+                                ${isSectionLead ? `
+                                    <button onclick="openAddModal('${dayName}')" class="mt-2 text-[11px] text-[#0e7c86] hover:underline font-bold flex items-center gap-1 no-print">
+                                        <i class="fa-solid fa-plus"></i> Add
+                                    </button>
+                                ` : ''}
+                            </td>
+                            <td colspan="7" class="p-4 text-center text-slate-400 text-xs ${isSectionLead ? 'cursor-pointer hover:bg-slate-50' : ''}" ${isSectionLead ? `onclick="openAddModal('${dayName}')"` : ''}>
+                                ${isSectionLead ? `<span class="text-slate-400 hover:text-blue-700 font-medium">+ Click to assign ${dayName} courses</span>` : '—'}
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                // Render stacked lines inside the day's row so parallel courses align cleanly across Delegates, Room, Course, Instructor, AM, PM, Remarks
+                const delegatesCol = dayEntries.map(e => `
+                    <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center justify-center font-extrabold text-slate-900 ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded px-1' : ''}">
+                        ${e.delegates || ''}
+                    </div>
+                `).join('');
+
+                const roomCol = dayEntries.map(e => `
+                    <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center justify-center font-extrabold text-[#0e7c86] ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded px-1' : ''}">
+                        ${e.room || ''}
+                    </div>
+                `).join('');
+
+                const courseCol = dayEntries.map(e => {
+                    const isOT = WEEKEND_DAYS.includes(e.day);
+                    return `
+                        <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center font-bold ${isOT ? 'text-red-600' : 'text-slate-900'} ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded px-1.5' : ''}">
+                            <span>${e.course}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const instructorCol = dayEntries.map(e => {
+                    const isOT = WEEKEND_DAYS.includes(e.day);
+                    return `
+                        <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center font-bold ${isOT ? 'text-red-600' : 'text-slate-900'} ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded px-1.5' : ''}">
+                            <span>${e.instructor}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const amCol = dayEntries.map(e => `
+                    <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center justify-center font-extrabold text-slate-900 ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded' : ''}">
+                        ${e.amCode || ''}
+                    </div>
+                `).join('');
+
+                const pmCol = dayEntries.map(e => `
+                    <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center justify-center font-extrabold text-slate-900 ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded' : ''}">
+                        ${e.pmCode || ''}
+                    </div>
+                `).join('');
+
+                const remarkCol = dayEntries.map(e => `
+                    <div ${isSectionLead ? `onclick="openEditEntryModal('${e.id}')"` : ''} class="min-h-[24px] flex items-center text-xs font-bold ${e.remarkHighlight ? 'text-red-600' : 'text-[#0d223f]'} ${isSectionLead ? 'cursor-pointer hover:bg-blue-50 rounded px-1.5' : ''}">
+                        <span>${e.remark || ''}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <tr class="border-b border-slate-400">
+                        <td class="p-3.5 border-r border-slate-400 ${isThursdayHighlight} align-middle">
+                            ${dayDateHtml}
+                            ${isSectionLead ? `
+                                <button onclick="openAddModal('${dayName}')" class="mt-2 text-[11px] text-[#0e7c86] hover:underline font-bold flex items-center gap-1 no-print">
+                                    <i class="fa-solid fa-plus"></i> Add Row
+                                </button>
+                            ` : ''}
+                        </td>
+                        <td class="py-3 px-2 border-r border-slate-400 align-middle space-y-1.5">${delegatesCol}</td>
+                        <td class="py-3 px-2 border-r border-slate-400 align-middle space-y-1.5">${roomCol}</td>
+                        <td class="py-3 px-3 border-r border-slate-400 align-middle space-y-1.5">${courseCol}</td>
+                        <td class="py-3 px-3 border-r border-slate-400 align-middle space-y-1.5">${instructorCol}</td>
+                        <td class="py-3 px-2 border-r border-slate-400 align-middle space-y-1.5">${amCol}</td>
+                        <td class="py-3 px-2 border-r border-slate-400 align-middle space-y-1.5">${pmCol}</td>
+                        <td class="py-3 px-3 align-middle space-y-1.5">${remarkCol}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.innerHTML = rowBlocksHtml;
+            renderDailyCheckGrid();
+        }
+
+        function renderDailyCheckGrid() {
+            const grid = document.getElementById('daily-check-grid');
+            if (!grid) return;
+            const key = `${currentYear}|||${currentWeek}`;
+            const dcData = dailyChecksMap[key] || { Monday: '', Tuesday: '', Wednesday: '', Thursday: '', Friday: '' };
+
+            grid.innerHTML = WEEKDAYS.map((day, idx) => {
+                const person = dcData[day] || '—';
+                const borderClass = idx < WEEKDAYS.length - 1 ? 'border-b sm:border-b-0 sm:border-r border-slate-300' : '';
+                return `
+                    <div ${isSectionLead ? `onclick="openDailyCheckModal()"` : ''} class="py-2 px-3 ${borderClass} ${isSectionLead ? 'cursor-pointer hover:bg-teal-50 transition' : ''}" title="${isSectionLead ? 'Click to edit Daily Check Responsible Persons' : ''}">
+                        <span class="text-[#0e7c86]">${day.toUpperCase()}-</span><span class="text-[#0d223f]">${person}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openAddModal = function(defaultDay = 'Monday') {
+            if (!isSectionLead) {
+                showToast('Only Section Lead can add sessions.');
+                return;
+            }
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-calendar-plus text-teal-400"></i> Add Schedule Row (${currentYear} • ${currentWeek})`;
+            document.getElementById('edit-entry-id').value = '';
+            document.getElementById('form-day').value = defaultDay;
+            document.getElementById('form-delegates').value = '';
+            document.getElementById('form-room').value = '104';
+            document.getElementById('form-course').value = '';
+            document.getElementById('form-instructor').value = '';
+            document.getElementById('form-am-code').value = 'T';
+            document.getElementById('form-pm-code').value = 'P';
+            document.getElementById('form-remark').value = '';
+            document.getElementById('form-remark-highlight').checked = false;
+
+            document.getElementById('btn-delete-session').classList.add('hidden');
+            openModal('session-modal');
+        };
+
+        window.openEditEntryModal = function(entryId) {
+            if (!isSectionLead) return;
+            const entry = schedules.find(s => s.id === entryId);
+            if (!entry) return;
+
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-teal-400"></i> Edit Schedule Row (${currentYear} • ${currentWeek})`;
+            document.getElementById('edit-entry-id').value = entry.id;
+            document.getElementById('form-day').value = entry.day;
+            document.getElementById('form-delegates').value = entry.delegates || '';
+            document.getElementById('form-room').value = entry.room || '';
+            document.getElementById('form-course').value = entry.course || '';
+            document.getElementById('form-instructor').value = entry.instructor || '';
+            document.getElementById('form-am-code').value = entry.amCode || '';
+            document.getElementById('form-pm-code').value = entry.pmCode || '';
+            document.getElementById('form-remark').value = entry.remark || '';
+            document.getElementById('form-remark-highlight').checked = !!entry.remarkHighlight;
+
+            document.getElementById('btn-delete-session').classList.remove('hidden');
+            openModal('session-modal');
+        };
+
+        window.saveCourseDaySchedule = async function(e) {
+            e.preventDefault();
+            if (!isSectionLead) {
+                showToast('Only Section Lead can save changes.');
+                return;
+            }
+            if (!currentUser || !db) {
+                showToast('Cloud connection not ready. Please wait.');
+                return;
+            }
+
+            const existingId = document.getElementById('edit-entry-id').value;
+            const existingObj = existingId ? schedules.find(s => s.id === existingId) : null;
+            const day = document.getElementById('form-day').value;
+            const delegates = document.getElementById('form-delegates').value.trim();
+            const room = document.getElementById('form-room').value.trim();
+            const course = document.getElementById('form-course').value.trim();
+            const instructor = document.getElementById('form-instructor').value.trim();
+            const amCode = document.getElementById('form-am-code').value;
+            const pmCode = document.getElementById('form-pm-code').value;
+            const remark = document.getElementById('form-remark').value.trim();
+            const remarkHighlight = document.getElementById('form-remark-highlight').checked;
+
+            if (!course || !instructor) {
+                showToast('Please enter both Course / Element and Instructor.');
+                return;
+            }
+
+            const docId = existingId || ('ogi_' + Date.now());
+            const weekItemsCount = schedules.filter(s => (s.year || "2026") === currentYear && s.week === currentWeek).length;
+
+            const payload = {
+                id: docId,
+                year: currentYear,
+                week: currentWeek,
+                day,
+                delegates,
+                room,
+                course,
+                instructor,
+                amCode,
+                pmCode,
+                remark,
+                remarkHighlight,
+                order: existingObj ? (existingObj.order || 1) : (weekItemsCount + 1),
+                updatedAt: Date.now()
+            };
+
+            try {
+                closeModal('session-modal');
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules', docId), payload);
+                showToast(`${course} (${day}) saved & synced across all devices!`);
+            } catch (err) {
+                console.error("Error saving schedule:", err);
+                showToast('Error saving schedule to cloud.');
+            }
+        };
+
+        window.deleteCourseDaySessions = async function() {
+            if (!isSectionLead || !currentUser || !db) return;
+            const existingId = document.getElementById('edit-entry-id').value;
+            if (!existingId) return;
+
+            try {
+                closeModal('session-modal');
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules', existingId));
+                showToast('Schedule entry removed from cloud.');
+            } catch (err) {
+                console.error("Delete error:", err);
+                showToast('Error deleting schedule.');
+            }
+        };
+
+        // 4B. DAILY CHECK RESPONSIBLE PERSON CRUD
+        window.openDailyCheckModal = function() {
+            if (!isSectionLead) return;
+            const key = `${currentYear}|||${currentWeek}`;
+            const dcData = dailyChecksMap[key] || {};
+            WEEKDAYS.forEach(day => {
+                const inp = document.getElementById(`dc-${day}`);
+                if (inp) inp.value = dcData[day] || '';
+            });
+            openModal('remark-modal');
+        };
+
+        window.saveDailyChecks = async function(e) {
+            e.preventDefault();
+            if (!isSectionLead || !currentUser || !db) return;
+
+            const key = `${currentYear}|||${currentWeek}`;
+            const entry = {};
+            WEEKDAYS.forEach(day => {
+                const inp = document.getElementById(`dc-${day}`);
+                entry[day] = inp ? inp.value.trim() : '';
+            });
+            dailyChecksMap[key] = entry;
+
+            try {
+                closeModal('remark-modal');
+                renderDailyCheckGrid();
+                const remarksDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ogi_settings', 'daily_checks');
+                await setDoc(remarksDocRef, { entries: dailyChecksMap });
+                showToast(`Daily Check Responsible Persons saved for ${currentWeek}!`);
+            } catch (err) {
+                console.error("Daily check save error:", err);
+                showToast('Error saving daily checks.');
+            }
+        };
+
+        // 5. SHARE TO GROUP (FORMATTED OGI OPERATIONS SUMMARY)
+        window.openShareModal = function() {
+            const weekSchedules = schedules
+                .filter(s => (s.year || "2026") === currentYear && s.week === currentWeek)
+                .sort((a, b) => (a.order || 99) - (b.order || 99));
+            const dateRange = getWeekDateRangeLabel(currentYear, currentWeek);
+            const weekDates = getWeekDatesArray(currentYear, currentWeek);
+            const dateByDay = {};
+            weekDates.forEach(item => { dateByDay[item.day] = item.shortDate; });
+
+            let text = `📌 *UNITEAM TRAINING CENTER (OGI OPERATIONS)*\n`;
+            text += `📅 *WEEKLY TRAINING SCHEDULE: ${currentWeek.toUpperCase()}* (${dateRange})\n`;
+            text += `==============================\n\n`;
+
+            if (weekSchedules.length === 0) {
+                text += `(No classes scheduled for ${currentYear} • ${currentWeek} yet.)`;
+            } else {
+                DAYS.forEach(day => {
+                    const daySessions = weekSchedules.filter(s => s.day === day);
+                    if (daySessions.length > 0) {
+                        const isOT = WEEKEND_DAYS.includes(day);
+                        text += `🔹 *${day.toUpperCase()} (${dateByDay[day] || ''})${isOT ? ' [WEEKEND OT]' : ''}*\n`;
+                        daySessions.forEach(s => {
+                            const slotParts = [];
+                            if (s.amCode) slotParts.push(`AM: ${s.amCode}`);
+                            if (s.pmCode) slotParts.push(`PM: ${s.pmCode}`);
+                            const roomPart = s.room ? ` [Room: ${s.room}${s.delegates ? `, Pax: ${s.delegates}` : ''}]` : '';
+                            text += `  • *${s.course}*${roomPart}\n`;
+                            text += `    👨‍🏫 Instructor: *${s.instructor}* (${slotParts.join(' | ') || 'Scheduled'})\n`;
+                            if (s.remark) {
+                                text += `    📝 Remark: ${s.remark}\n`;
+                            }
+                        });
+                        text += `\n`;
+                    }
+                });
+
+                const dcData = dailyChecksMap[`${currentYear}|||${currentWeek}`];
+                if (dcData && Object.values(dcData).some(v => v)) {
+                    text += `✅ *DAILY CHECK RESPONSIBLE PERSON*\n`;
+                    text += `Mon-${dcData.Monday || '-'} | Tue-${dcData.Tuesday || '-'} | Wed-${dcData.Wednesday || '-'} | Thu-${dcData.Thursday || '-'} | Fri-${dcData.Friday || '-'}\n\n`;
+                }
+            }
+            text += `==============================\n`;
+            text += `Prepared by OGI Section Lead`;
+
+            document.getElementById('share-text-output').value = text;
+            openModal('share-modal');
+        };
+
+        window.copyShareText = function() {
+            const textarea = document.getElementById('share-text-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Copied! Group ထဲတွင် Paste ချ၍ ရှယ်နိုင်ပါပြီ။');
+            closeModal('share-modal');
+        };
+
+        // Helper to split combined instructor strings (e.g., "SNA / TMZ / MKK") for accurate analytics
+        function extractIndividualInstructors(instStr) {
+            if (!instStr) return [];
+            const base = instStr.split('(')[0].trim();
+            return base.split('/').map(s => s.trim()).filter(Boolean);
+        }
+
+        // 6. REALTIME ANALYTICS DASHBOARD LOGIC
+        window.renderAnalytics = function() {
+            const yearFilterEl = document.getElementById('analytics-year-filter');
+            const selectedYear = yearFilterEl ? yearFilterEl.value : currentYear;
+            const filterEl = document.getElementById('analytics-instructor-filter');
+            const selectedInstructor = filterEl ? filterEl.value : 'ALL';
+            
+            let yearFiltered = selectedYear === 'ALL'
+                ? schedules
+                : schedules.filter(s => (s.year || "2026") === selectedYear);
+
+            // Expand entries by individual instructor so team-taught sessions credit each instructor
+            let expandedRecords = [];
+            yearFiltered.forEach(s => {
+                const instList = extractIndividualInstructors(s.instructor);
+                const targets = instList.length > 0 ? instList : [s.instructor];
+                targets.forEach(instName => {
+                    if (selectedInstructor === 'ALL' || instName === selectedInstructor) {
+                        expandedRecords.push({ ...s, singleInstructor: instName });
+                    }
+                });
+            });
+
+            const countCodes = (rec) => {
+                let t = 0, p = 0;
+                [rec.amCode, rec.pmCode].forEach(code => {
+                    if (!code) return;
+                    if (code === 'T') t += 1;
+                    else if (code === 'P') p += 1;
+                    else if (code === 'T/P') { t += 1; p += 1; }
+                });
+                return { t, p, total: t + p || 1 };
+            };
+
+            let totalSessions = 0;
+            let theoryCount = 0;
+            let practicalCount = 0;
+            let overtimeCount = 0;
+            const uniqueWeeksSet = new Set();
+
+            expandedRecords.forEach(rec => {
+                const { t, p, total } = countCodes(rec);
+                theoryCount += t;
+                practicalCount += p;
+                totalSessions += total;
+                if (WEEKEND_DAYS.includes(rec.day)) overtimeCount += total;
+                uniqueWeeksSet.add(`${rec.year || "2026"}-${rec.week}`);
+            });
+
+            document.getElementById('kpi-total-sessions').textContent = totalSessions;
+            document.getElementById('kpi-theory-sessions').textContent = theoryCount;
+            document.getElementById('kpi-practical-sessions').textContent = practicalCount;
+            document.getElementById('kpi-overtime-sessions').textContent = overtimeCount;
+            document.getElementById('kpi-active-weeks').textContent = selectedYear === 'ALL' ? `${uniqueWeeksSet.size} Weeks` : `${uniqueWeeksSet.size} / 52`;
+
+            const matrixMap = {};
+            expandedRecords.forEach(rec => {
+                const key = `${rec.singleInstructor}|||${rec.course}`;
+                if (!matrixMap[key]) {
+                    matrixMap[key] = {
+                        instructor: rec.singleInstructor,
+                        course: rec.course,
+                        theory: 0,
+                        practical: 0,
+                        overtime: 0,
+                        total: 0,
+                        weeks: new Set()
+                    };
+                }
+                const { t, p, total } = countCodes(rec);
+                matrixMap[key].theory += t;
+                matrixMap[key].practical += p;
+                if (WEEKEND_DAYS.includes(rec.day)) matrixMap[key].overtime += total;
+                matrixMap[key].total += total;
+                matrixMap[key].weeks.add(selectedYear === 'ALL' ? `${rec.year || '2026'} ${rec.week}` : rec.week);
+            });
+
+            const tbody = document.getElementById('analytics-table-body');
+            const rows = Object.values(matrixMap).sort((a, b) => b.total - a.total);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">မှတ်တမ်း မရှိသေးပါ။</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(r => `
+                    <tr class="transition ${r.overtime > 0 ? 'bg-amber-50/50 hover:bg-amber-50' : 'hover:bg-slate-50'}">
+                        <td class="p-3.5 font-semibold text-slate-800">${r.instructor}</td>
+                        <td class="p-3.5 text-slate-700">${r.course}</td>
+                        <td class="p-3.5 text-center">
+                            <span class="bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md text-xs">${r.theory}</span>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <span class="bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md text-xs">${r.practical}</span>
+                        </td>
+                        <td class="p-3.5 text-center bg-amber-100/40">
+                            ${r.overtime > 0 
+                                ? `<span class="bg-amber-500 text-white font-bold px-2.5 py-1 rounded-full text-xs shadow-sm"><i class="fa-solid fa-clock mr-1"></i>${r.overtime} OT</span>` 
+                                : `<span class="text-slate-400 text-xs">0</span>`}
+                        </td>
+                        <td class="p-3.5 text-center font-bold text-blue-900">${r.total} ကြိမ်</td>
+                        <td class="p-3.5 text-xs text-slate-500">${Array.from(r.weeks).join(', ')}</td>
+                    </tr>
+                `).join('');
+            }
+
+            renderCharts(expandedRecords, yearFiltered);
+        };
+
+        function renderCharts(expandedRecords = [], yearScopedSchedules = schedules) {
+            const instCanvas = document.getElementById('instructorChart');
+            const courseCanvas = document.getElementById('courseChart');
+            if (!instCanvas || !courseCanvas) return;
+
+            const instSet = new Set([...instructors, ...expandedRecords.map(r => r.singleInstructor)]);
+            const instLabels = Array.from(instSet);
+            const instWeekdayData = instLabels.map(inst => expandedRecords.filter(r => r.singleInstructor === inst && !WEEKEND_DAYS.includes(r.day)).length);
+            const instOvertimeData = instLabels.map(inst => expandedRecords.filter(r => r.singleInstructor === inst && WEEKEND_DAYS.includes(r.day)).length);
+
+            const ctx1 = instCanvas.getContext('2d');
+            if (instructorChartInstance) instructorChartInstance.destroy();
+            instructorChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: instLabels,
+                    datasets: [
+                        { label: 'Regular (Mon-Fri)', data: instWeekdayData, backgroundColor: '#0d223f', borderRadius: 4 },
+                        { label: 'Weekend Overtime (Sat-Sun)', data: instOvertimeData, backgroundColor: '#f59e0b', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+
+            const courseCounts = {};
+            yearScopedSchedules.forEach(s => {
+                courseCounts[s.course] = (courseCounts[s.course] || 0) + 1;
+            });
+            const courseLabels = Object.keys(courseCounts);
+            const courseData = Object.values(courseCounts);
+
+            const ctx2 = courseCanvas.getContext('2d');
+            if (courseChartInstance) courseChartInstance.destroy();
+            courseChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: courseLabels,
+                    datasets: [{
+                        data: courseData,
+                        backgroundColor: ['#0d223f', '#0e7c86', '#d97706', '#4f46e5', '#0284c7', '#dc2626', '#7c3aed', '#059669', '#ea580c']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // 7. SETTINGS: CLOUD SYNCED COURSES, INSTRUCTORS & USER ACCOUNTS
+        async function syncSettingsToCloud() {
+            if (!currentUser || !db) return;
+            try {
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ogi_settings', 'master');
+                await setDoc(settingsDocRef, {
+                    courses: courses,
+                    instructors: instructors,
+                    userAccounts: userAccounts
+                });
+            } catch (err) {
+                console.error("Settings save error:", err);
+                showToast("Error syncing settings.");
+            }
+        }
+
+        function renderSettingsLists() {
+            const courseBadge = document.getElementById('course-count-badge');
+            const instBadge = document.getElementById('instructor-count-badge');
+            const userCountBadge = document.getElementById('user-count-badge');
+            if (courseBadge) courseBadge.textContent = courses.length;
+            if (instBadge) instBadge.textContent = instructors.length;
+            if (userCountBadge) userCountBadge.textContent = `${userAccounts.length} Accounts`;
+
+            const userListBody = document.getElementById('settings-user-list');
+            if (userListBody) {
+                userListBody.innerHTML = userAccounts.map((u, idx) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-semibold text-slate-800">${u.fullName}</td>
+                        <td class="p-3 font-mono text-blue-800">${u.username}</td>
+                        <td class="p-3 font-mono text-slate-600">${u.password}</td>
+                        <td class="p-3">
+                            ${u.role === 'lead'
+                                ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full text-[11px]">Section Lead (Edit)</span>`
+                                : `<span class="bg-blue-100 text-blue-800 font-semibold px-2 py-0.5 rounded-full text-[11px]">Instructor (View)</span>`}
+                        </td>
+                        <td class="p-3 text-right">
+                            ${u.username === 'lead'
+                                ? `<span class="text-[11px] text-slate-400 italic">Primary Admin</span>`
+                                : `<button onclick="removeUserAccount(${idx})" class="text-slate-400 hover:text-red-600 p-1" title="Delete User"><i class="fa-solid fa-trash-can"></i></button>`}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const courseList = document.getElementById('settings-course-list');
+            if (courseList) {
+                courseList.innerHTML = courses.map((c, idx) => `
+                    <li class="py-2.5 flex justify-between items-center text-sm">
+                        <span class="font-medium text-slate-700">${c}</span>
+                        <button onclick="removeCourse(${idx})" class="text-slate-400 hover:text-red-600 p-1" title="Remove">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </li>
+                `).join('');
+            }
+
+            const instructorList = document.getElementById('settings-instructor-list');
+            if (instructorList) {
+                instructorList.innerHTML = instructors.map((inst, idx) => `
+                    <li class="py-2.5 flex justify-between items-center text-sm">
+                        <span class="font-medium text-slate-700">${inst}</span>
+                        <button onclick="removeInstructor(${idx})" class="text-slate-400 hover:text-red-600 p-1" title="Remove">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        window.addCourse = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-course-name');
+            const val = input.value.trim();
+            if (val && !courses.includes(val)) {
+                courses.push(val);
+                input.value = '';
+                populateDropdowns();
+                renderSettingsLists();
+                await syncSettingsToCloud();
+                showToast('New OGI Course saved to cloud!');
+            }
+        };
+
+        window.removeCourse = async function(idx) {
+            if (courses.length <= 1) return;
+            courses.splice(idx, 1);
+            populateDropdowns();
+            renderSettingsLists();
+            await syncSettingsToCloud();
+            showToast('Course removed from cloud.');
+        };
+
+        window.addInstructor = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-instructor-name');
+            const val = input.value.trim();
+            if (val && !instructors.includes(val)) {
+                instructors.push(val);
+                input.value = '';
+                populateDropdowns();
+                renderSettingsLists();
+                await syncSettingsToCloud();
+                showToast('New Instructor saved to cloud!');
+            }
+        };
+
+        window.removeInstructor = async function(idx) {
+            if (instructors.length <= 1) return;
+            instructors.splice(idx, 1);
+            populateDropdowns();
+            renderSettingsLists();
+            await syncSettingsToCloud();
+            showToast('Instructor removed from cloud.');
+        };
+
+        window.addUserAccount = async function(e) {
+            e.preventDefault();
+            if (!isSectionLead) return;
+            const fullName = document.getElementById('new-user-fullname').value.trim();
+            const username = document.getElementById('new-user-username').value.trim().toLowerCase();
+            const password = document.getElementById('new-user-password').value.trim();
+            const role = document.getElementById('new-user-role').value;
+
+            if (!fullName || !username || !password) return;
+            if (userAccounts.some(u => u.username.toLowerCase() === username)) {
+                showToast('Username already exists! Choose another username.');
+                return;
+            }
+
+            userAccounts.push({ fullName, username, password, role });
+            document.getElementById('new-user-fullname').value = '';
+            document.getElementById('new-user-username').value = '';
+            document.getElementById('new-user-password').value = '';
+            renderSettingsLists();
+            await syncSettingsToCloud();
+            showToast(`User account "${username}" created & synced!`);
+        };
+
+        window.removeUserAccount = async function(idx) {
+            if (!isSectionLead) return;
+            const target = userAccounts[idx];
+            if (!target || target.username === 'lead') return;
+            userAccounts.splice(idx, 1);
+            renderSettingsLists();
+            await syncSettingsToCloud();
+            showToast(`User account "${target.username}" removed.`);
+        };
+
+        // 8. MODAL & TOAST UTILITIES
+        window.openModal = function(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Start App
+        initApp();
+    </script>
+</body>
+</html>
