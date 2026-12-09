@@ -1,0 +1,255 @@
+{
+  "updatedAt": "2026-12-09T16:37:39.769Z",
+  "schedules": [
+    {
+      "id": "s1",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "MONDAY",
+      "delegates": "7",
+      "room": "104",
+      "course": "T-BOSIET / Safety Induction",
+      "instructor": "KH",
+      "am": "T",
+      "pm": "",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s2",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "MONDAY",
+      "delegates": "",
+      "room": "",
+      "course": "First Aid",
+      "instructor": "Dr. TMA",
+      "am": "",
+      "pm": "T/P",
+      "remarks": "Performance Appraisal (FS) - TH (10am)",
+      "highlightRemark": false
+    },
+    {
+      "id": "s3",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "MONDAY",
+      "delegates": "",
+      "room": "",
+      "course": "FiFi",
+      "instructor": "TC",
+      "am": "",
+      "pm": "T/P",
+      "remarks": "Performance Appraisal (FS) - KH (2pm)",
+      "highlightRemark": false
+    },
+    {
+      "id": "s4",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "MONDAY",
+      "delegates": "16",
+      "room": "101",
+      "course": "CSE",
+      "instructor": "SNA / TMZ / MKK",
+      "am": "T",
+      "pm": "T",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s5",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "TUESDAY",
+      "delegates": "7",
+      "room": "104",
+      "course": "TEMPSC (T)",
+      "instructor": "SNA",
+      "am": "T",
+      "pm": "",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s6",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "TUESDAY",
+      "delegates": "",
+      "room": "",
+      "course": "HUET + CA-EBS (Shallow Water)",
+      "instructor": "TMZ (D1-TH, D2-KH, H-HT)",
+      "am": "T",
+      "pm": "P",
+      "remarks": "Performance Appraisal (FS) - SNA (3pm)",
+      "highlightRemark": false
+    },
+    {
+      "id": "s7",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "WEDNESDAY",
+      "delegates": "7",
+      "room": "104",
+      "course": "Sea Survival / TEMPSC (P)",
+      "instructor": "KH / TH / MKK",
+      "am": "T/P",
+      "pm": "",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s8",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "WEDNESDAY",
+      "delegates": "16",
+      "room": "101",
+      "course": "CSE",
+      "instructor": "SNA / TC",
+      "am": "P",
+      "pm": "P",
+      "remarks": "Performance Appraisal (FS) - TMZ (2pm)",
+      "highlightRemark": false
+    },
+    {
+      "id": "s9",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "THURSDAY",
+      "delegates": "6",
+      "room": "104",
+      "course": "T-FOET + CA-EBS (Shallow Water)",
+      "instructor": "TH (D1-MKK, D2-KH, H-HT)",
+      "am": "T",
+      "pm": "P",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s10",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "FRIDAY",
+      "delegates": "1",
+      "room": "104",
+      "course": "T-HUET + CA-EBS (Shallow Water)",
+      "instructor": "TMZ / SNA / MKK",
+      "am": "T",
+      "pm": "P",
+      "remarks": "Performance Assessment - TMZ (CA-EBS)",
+      "highlightRemark": true
+    },
+    {
+      "id": "s11",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "SATURDAY",
+      "delegates": "7",
+      "room": "TL",
+      "course": "AFF (PTTEP) - SAT",
+      "instructor": "KH / TC / Dr. TMA",
+      "am": "T",
+      "pm": "T/P",
+      "remarks": "No. 5 - TC",
+      "highlightRemark": false
+    },
+    {
+      "id": "s12",
+      "year": "2026",
+      "week": "Week 50",
+      "day": "SUNDAY",
+      "delegates": "7",
+      "room": "TL",
+      "course": "AFF (PTTEP) - SUN",
+      "instructor": "KH / TMZ / TC / Dr. TMA",
+      "am": "P",
+      "pm": "P",
+      "remarks": "All course checklists must be completed for Week 50.",
+      "highlightRemark": false
+    }
+  ],
+  "courses": [
+    "T-BOSIET / Safety Induction",
+    "First Aid",
+    "FiFi",
+    "CSE",
+    "TEMPSC (T)",
+    "HUET + CA-EBS (Shallow Water)",
+    "Sea Survival / TEMPSC (P)",
+    "T-FOET + CA-EBS (Shallow Water)",
+    "T-HUET + CA-EBS (Shallow Water)",
+    "AFF (PTTEP)"
+  ],
+  "instructors": [
+    "KH",
+    "Dr. TMA",
+    "TC",
+    "SNA",
+    "TMZ",
+    "MKK",
+    "TH",
+    "HT"
+  ],
+  "userAccounts": [
+    {
+      "id": "u1",
+      "name": "Section Lead",
+      "username": "lead",
+      "password": "ogi2026",
+      "role": "lead"
+    },
+    {
+      "id": "u2",
+      "name": "KH",
+      "username": "kh",
+      "password": "1234",
+      "role": "instructor"
+    },
+    {
+      "id": "u3",
+      "name": "TMZ",
+      "username": "tmz",
+      "password": "1234",
+      "role": "instructor"
+    },
+    {
+      "id": "u4",
+      "name": "SNA",
+      "username": "sna",
+      "password": "1234",
+      "role": "instructor"
+    },
+    {
+      "id": "u5",
+      "name": "MKK",
+      "username": "mkk",
+      "password": "1234",
+      "role": "instructor"
+    },
+    {
+      "id": "u6",
+      "name": "TH",
+      "username": "th",
+      "password": "1234",
+      "role": "instructor"
+    },
+    {
+      "id": "u7",
+      "name": "TC",
+      "username": "tc",
+      "password": "1234",
+      "role": "instructor"
+    }
+  ],
+  "dailyChecksMap": {
+    "2026_Week 50": {
+      "MONDAY": "TMZ",
+      "TUESDAY": "KH",
+      "WEDNESDAY": "TH",
+      "THURSDAY": "HT",
+      "FRIDAY": "TC"
+    }
+  }
+}
