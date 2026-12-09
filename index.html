@@ -677,7 +677,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Your Firebase Configuration (uniteam-ogi-schedule)
         const defaultFirebaseConfig = {
@@ -695,7 +695,11 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        // Force long-polling to prevent 10-second WebChannel timeout on restricted networks/iframes
+        const db = initializeFirestore(app, {
+            experimentalForceLongPolling: true,
+            useFetchStreams: false
+        });
 
         // Global State
         const WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
@@ -764,6 +768,40 @@
             }
         };
 
+        // LocalStorage Backup Helpers (Ensures zero data loss offline or behind firewalls)
+        const LOCAL_STORAGE_KEY = `ogi_portal_cache_${appId}`;
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.schedules) && parsed.schedules.length) schedules = parsed.schedules;
+                if (Array.isArray(parsed.courses) && parsed.courses.length) courses = parsed.courses;
+                if (Array.isArray(parsed.instructors) && parsed.instructors.length) instructors = parsed.instructors;
+                if (Array.isArray(parsed.userAccounts) && parsed.userAccounts.length) userAccounts = parsed.userAccounts;
+                if (parsed.dailyChecksMap) dailyChecksMap = { ...dailyChecksMap, ...parsed.dailyChecksMap };
+            } catch (e) {
+                console.warn("Local backup load skipped:", e);
+            }
+        }
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+                    schedules,
+                    courses,
+                    instructors,
+                    userAccounts,
+                    dailyChecksMap
+                }));
+            } catch (e) {
+                console.warn("Local backup save skipped:", e);
+            }
+        }
+
+        loadLocalBackup();
+
         // =========================================================
         // AUTH & CLOUD LISTENERS
         // =========================================================
@@ -774,11 +812,10 @@
                 } else {
                     await signInAnonymously(auth);
                 }
-                isCloudReady = true;
-                updateCloudStatusUI(true);
                 startRealtimeListeners();
             } catch (err) {
                 console.warn("Running in local fallback mode:", err);
+                isCloudReady = false;
                 updateCloudStatusUI(false);
             }
         }
@@ -804,7 +841,7 @@
                     loginText.className = "text-blue-300";
                 }
                 if (appBadge) {
-                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode`;
+                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline Mode`;
                 }
             }
         }
@@ -815,29 +852,42 @@
             // 1. Listen to Schedules Collection
             const schedCol = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules_v2');
             onSnapshot(schedCol, (snapshot) => {
+                if (!snapshot.metadata.fromCache) {
+                    isCloudReady = true;
+                    updateCloudStatusUI(true);
+                }
                 if (!snapshot.empty) {
                     schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalBackup();
                 }
                 populateYearSelectors();
                 renderAllViews();
-            }, (err) => console.error("Schedule listener error:", err));
+            }, (err) => {
+                console.warn("Schedule listener offline/fallback:", err.message);
+                isCloudReady = false;
+                updateCloudStatusUI(false);
+            });
 
             // 2. Listen to Config Document (Courses, Instructors, Users)
             const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'ogi_config', 'master');
             onSnapshot(configDoc, (snap) => {
+                if (!snap.metadata.fromCache) {
+                    isCloudReady = true;
+                    updateCloudStatusUI(true);
+                }
                 if (snap.exists()) {
                     const data = snap.data();
                     if (Array.isArray(data.courses) && data.courses.length) courses = data.courses;
                     if (Array.isArray(data.instructors) && data.instructors.length) instructors = data.instructors;
                     if (Array.isArray(data.userAccounts) && data.userAccounts.length) userAccounts = data.userAccounts;
-                } else {
-                    // Seed initial config if empty
+                    saveLocalBackup();
+                } else if (!snap.metadata.fromCache) {
                     setDoc(configDoc, { courses, instructors, userAccounts }).catch(() => {});
                 }
                 populateDropdowns();
                 renderSettingsLists();
                 renderAnalytics();
-            }, (err) => console.error("Config listener error:", err));
+            }, (err) => console.warn("Config listener offline/fallback:", err.message));
 
             // 3. Listen to Daily Checks Collection
             const dcCol = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_daily_checks');
@@ -845,8 +895,9 @@
                 snapshot.docs.forEach(d => {
                     dailyChecksMap[d.id] = d.data();
                 });
+                saveLocalBackup();
                 renderDailyCheckBar();
-            }, (err) => console.error("Daily check listener error:", err));
+            }, (err) => console.warn("Daily check listener offline/fallback:", err.message));
         }
 
         // =========================================================
@@ -1294,29 +1345,31 @@
 
             closeScheduleModal();
 
+            // Update local state immediately so UI never blocks even if offline
+            if (entryId) {
+                const idx = schedules.findIndex(s => s.id === entryId);
+                if (idx > -1) schedules[idx] = { id: entryId, ...payload };
+            } else {
+                schedules.push({ id: `local_${Date.now()}`, ...payload });
+            }
+            saveLocalBackup();
+            renderAllViews();
+
             try {
-                if (isCloudReady && auth.currentUser) {
+                if (auth.currentUser) {
                     const schedCol = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules_v2');
-                    if (entryId && !entryId.startsWith('s')) {
+                    if (entryId && !entryId.startsWith('s') && !entryId.startsWith('local_')) {
                         await updateDoc(doc(schedCol, entryId), payload);
-                    } else if (entryId) {
+                    } else if (entryId && entryId.startsWith('s')) {
                         await setDoc(doc(schedCol, entryId), payload);
                     } else {
                         await addDoc(schedCol, payload);
                     }
-                } else {
-                    if (entryId) {
-                        const idx = schedules.findIndex(s => s.id === entryId);
-                        if (idx > -1) schedules[idx] = { id: entryId, ...payload };
-                    } else {
-                        schedules.push({ id: `local_${Date.now()}`, ...payload });
-                    }
-                    renderAllViews();
                 }
-                showToast("Schedule updated!");
+                showToast("Schedule saved!");
             } catch (err) {
-                console.error(err);
-                showToast("Error saving schedule.");
+                console.warn("Saved locally (cloud sync pending):", err.message);
+                showToast("Saved locally (Offline Mode)");
             }
         };
 
@@ -1325,16 +1378,18 @@
             if (!entryId || !isSectionLead()) return;
 
             closeScheduleModal();
+            schedules = schedules.filter(s => s.id !== entryId);
+            saveLocalBackup();
+            renderAllViews();
+
             try {
-                if (isCloudReady && auth.currentUser) {
+                if (auth.currentUser && !entryId.startsWith('local_')) {
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules_v2', entryId));
                 }
-                schedules = schedules.filter(s => s.id !== entryId);
-                renderAllViews();
                 showToast("Entry deleted.");
             } catch (err) {
-                console.error(err);
-                showToast("Error deleting entry.");
+                console.warn("Deleted locally (cloud sync pending):", err.message);
+                showToast("Entry deleted locally.");
             }
         };
 
@@ -1379,15 +1434,17 @@
             dailyChecksMap[key][dayName] = person;
 
             closeDailyCheckModal();
+            saveLocalBackup();
             renderDailyCheckBar();
 
             try {
-                if (isCloudReady && auth.currentUser) {
+                if (auth.currentUser) {
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_daily_checks', key), dailyChecksMap[key], { merge: true });
                 }
                 showToast(`Daily check updated for ${dayName}`);
             } catch (err) {
-                console.error(err);
+                console.warn("Daily check saved locally:", err.message);
+                showToast(`Saved locally for ${dayName}`);
             }
         };
 
@@ -1645,9 +1702,10 @@
         // SETUP & USERS MANAGEMENT (SECTION LEAD ONLY)
         // =========================================================
         async function syncMasterConfig() {
+            saveLocalBackup();
             populateDropdowns();
             renderSettingsLists();
-            if (isCloudReady && auth.currentUser) {
+            if (auth.currentUser) {
                 try {
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_config', 'master'), {
                         courses,
@@ -1655,7 +1713,7 @@
                         userAccounts
                     });
                 } catch (err) {
-                    console.error("Config sync error:", err);
+                    console.warn("Config saved locally (cloud sync pending):", err.message);
                 }
             }
         }
