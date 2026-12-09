@@ -437,6 +437,34 @@
             <!-- TAB 3: SETUP & USERS (SECTION LEAD ONLY)              -->
             <!-- ===================================================== -->
             <section id="tab-settings" class="hidden space-y-5">
+
+                <!-- GitHub Cloud Sync Configuration Card (Moved to Top for Instant Access) -->
+                <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-md border border-slate-700">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-brands fa-github text-lg text-teal-400"></i> GitHub Cloud Sync Settings (VPN-Free Cloud)
+                            </h3>
+                            <p class="text-xs text-slate-300 mt-0.5">
+                                Paste your GitHub Token (<code class="bg-slate-800 px-1.5 py-0.5 rounded font-bold text-teal-300">ghp_...</code>) below once so all edits sync automatically to <code class="bg-slate-800 px-1.5 py-0.5 rounded font-bold text-slate-200">data.json</code>.
+                            </p>
+                        </div>
+                        <span id="github-token-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                            Token Not Set (Read/Local Only)
+                        </span>
+                    </div>
+                    <form onsubmit="saveGithubTokenConfig(event)" class="flex flex-col sm:flex-row gap-2 mt-3">
+                        <input type="password" id="github-token-input" placeholder="Paste GitHub Personal Access Token (ghp_... or github_pat_...)"
+                            class="flex-1 bg-slate-800 border border-slate-600 text-white placeholder-slate-400 rounded-xl px-3.5 py-2.5 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-teal-400">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#167a84] hover:bg-[#11626a] text-white text-xs font-bold shrink-0 shadow">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Connect & Sync Now
+                        </button>
+                        <button type="button" onclick="pullFromGithubCloud(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold shrink-0">
+                            <i class="fa-solid fa-rotate mr-1"></i> Refresh Cloud
+                        </button>
+                    </form>
+                </div>
+
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     
                     <!-- Manage Courses -->
@@ -484,33 +512,6 @@
                         <div id="settings-users-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
                     </div>
 
-                </div>
-
-                <!-- GitHub Cloud Sync Configuration Card (VPN-Free Cloud Database) -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                                <i class="fa-brands fa-github text-lg"></i> GitHub Cloud Sync Settings (VPN-Free Free Cloud)
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                All Instructors automatically read from <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-700">tynmyoaungdr-coder/uniteam-ogi-schedule</code>. Paste your GitHub Token once below so Section Lead edits sync directly to GitHub Cloud.
-                            </p>
-                        </div>
-                        <span id="github-token-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-                            Token Not Set (Read/Local Only)
-                        </span>
-                    </div>
-                    <form onsubmit="saveGithubTokenConfig(event)" class="flex flex-col sm:flex-row gap-2 mt-3">
-                        <input type="password" id="github-token-input" placeholder="Paste GitHub Personal Access Token (ghp_... or github_pat_...)"
-                            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-mono font-semibold">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0d223f] hover:bg-slate-800 text-white text-xs font-bold shrink-0">
-                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Connect & Sync Now
-                        </button>
-                        <button type="button" onclick="pullFromGithubCloud(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
-                            <i class="fa-solid fa-rotate mr-1"></i> Refresh Cloud
-                        </button>
-                    </form>
                 </div>
             </section>
         </main>
