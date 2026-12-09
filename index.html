@@ -485,6 +485,33 @@
                     </div>
 
                 </div>
+
+                <!-- GitHub Cloud Sync Configuration Card (VPN-Free Cloud Database) -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-brands fa-github text-lg"></i> GitHub Cloud Sync Settings (VPN-Free Free Cloud)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                All Instructors automatically read from <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-700">tynmyoaungdr-coder/uniteam-ogi-schedule</code>. Paste your GitHub Token once below so Section Lead edits sync directly to GitHub Cloud.
+                            </p>
+                        </div>
+                        <span id="github-token-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                            Token Not Set (Read/Local Only)
+                        </span>
+                    </div>
+                    <form onsubmit="saveGithubTokenConfig(event)" class="flex flex-col sm:flex-row gap-2 mt-3">
+                        <input type="password" id="github-token-input" placeholder="Paste GitHub Personal Access Token (ghp_... or github_pat_...)"
+                            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-mono font-semibold">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0d223f] hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Connect & Sync Now
+                        </button>
+                        <button type="button" onclick="pullFromGithubCloud(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
+                            <i class="fa-solid fa-rotate mr-1"></i> Refresh Cloud
+                        </button>
+                    </form>
+                </div>
             </section>
         </main>
     </div>
@@ -672,34 +699,15 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- FIREBASE CLOUD & APPLICATION LOGIC                        -->
+    <!-- GITHUB CLOUD SYNC & APPLICATION LOGIC (VPN-FREE)          -->
     <!-- ========================================================= -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { initializeFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Your Firebase Configuration (uniteam-ogi-schedule)
-        const defaultFirebaseConfig = {
-            apiKey: "AIzaSyCO8OWjdpMUMGBXNbijXb-ywnvRkP2Lkvs",
-            authDomain: "uniteam-ogi-schedule.firebaseapp.com",
-            projectId: "uniteam-ogi-schedule",
-            storageBucket: "uniteam-ogi-schedule.firebasestorage.app",
-            messagingSenderId: "169667382498",
-            appId: "1:169667382498:web:f1a4dd0e9492ada00a62bb",
-            measurementId: "G-SBGQJ6FYB3"
-        };
-
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'uniteam-ogi-schedule';
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        // Force long-polling to prevent 10-second WebChannel timeout on restricted networks/iframes
-        const db = initializeFirestore(app, {
-            experimentalForceLongPolling: true,
-            useFetchStreams: false
-        });
+    <script>
+        // GitHub Cloud Repository Configuration
+        const GITHUB_OWNER = "tynmyoaungdr-coder";
+        const GITHUB_REPO = "uniteam-ogi-schedule";
+        const GITHUB_DATA_FILE = "data.json";
+        const GITHUB_TOKEN_KEY = "ogi_github_pat_token";
+        const LOCAL_STORAGE_KEY = "ogi_portal_cache_uniteam_v3";
 
         // Global State
         const WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
@@ -710,7 +718,8 @@
         let selectedLoginRole = 'lead';
         let selectedYear = "2026";
         let selectedWeek = "Week 50";
-        let isCloudReady = false;
+        let githubFileSha = null;
+        let isCloudSynced = false;
 
         let instructorChartInstance = null;
         let courseChartInstance = null;
@@ -768,8 +777,20 @@
             }
         };
 
-        // LocalStorage Backup Helpers (Ensures zero data loss offline or behind firewalls)
-        const LOCAL_STORAGE_KEY = `ogi_portal_cache_${appId}`;
+        // UTF-8 Safe Base64 Helpers for GitHub API
+        function encodeBase64Unicode(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = "";
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin);
+        }
+
+        function decodeBase64Unicode(b64) {
+            const bin = atob(b64.replace(/\s/g, ""));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder().decode(bytes);
+        }
 
         function loadLocalBackup() {
             try {
@@ -782,7 +803,7 @@
                 if (Array.isArray(parsed.userAccounts) && parsed.userAccounts.length) userAccounts = parsed.userAccounts;
                 if (parsed.dailyChecksMap) dailyChecksMap = { ...dailyChecksMap, ...parsed.dailyChecksMap };
             } catch (e) {
-                console.warn("Local backup load skipped:", e);
+                console.warn("Local cache skip:", e);
             }
         }
 
@@ -796,109 +817,184 @@
                     dailyChecksMap
                 }));
             } catch (e) {
-                console.warn("Local backup save skipped:", e);
+                console.warn("Local save skip:", e);
             }
         }
 
         loadLocalBackup();
 
         // =========================================================
-        // AUTH & CLOUD LISTENERS
+        // GITHUB CLOUD SYNC ENGINE (READS & WRITES data.json)
         // =========================================================
-        async function initCloudConnection() {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                startRealtimeListeners();
-            } catch (err) {
-                console.warn("Running in local fallback mode:", err);
-                isCloudReady = false;
-                updateCloudStatusUI(false);
-            }
-        }
-
-        function updateCloudStatusUI(connected) {
+        function updateCloudStatusUI(state, customLabel = "") {
             const loginDot = document.getElementById('login-cloud-dot');
             const loginText = document.getElementById('login-cloud-text');
             const appBadge = document.getElementById('cloud-status-badge');
 
-            if (connected) {
+            if (state === 'connected') {
                 if (loginDot) loginDot.className = "w-2 h-2 rounded-full bg-emerald-400";
                 if (loginText) {
-                    loginText.textContent = "Cloud Connected • Ready";
+                    loginText.textContent = customLabel || "GitHub Cloud Connected • Ready";
                     loginText.className = "text-emerald-300";
                 }
                 if (appBadge) {
-                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloud Live Sync`;
+                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> GitHub Cloud Sync`;
+                }
+            } else if (state === 'syncing') {
+                if (appBadge) {
+                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> Syncing...`;
                 }
             } else {
                 if (loginDot) loginDot.className = "w-2 h-2 rounded-full bg-blue-400";
                 if (loginText) {
-                    loginText.textContent = "Portal Ready (Offline Mode)";
+                    loginText.textContent = "Portal Ready (Local Cache)";
                     loginText.className = "text-blue-300";
                 }
                 if (appBadge) {
-                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline Mode`;
+                    appBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Local Ready`;
                 }
             }
         }
 
-        function startRealtimeListeners() {
-            if (!auth.currentUser) return;
+        function updateTokenStatusBadge() {
+            const token = localStorage.getItem(GITHUB_TOKEN_KEY) || "";
+            const badge = document.getElementById('github-token-status');
+            const input = document.getElementById('github-token-input');
+            if (input && token && !input.value) input.value = token;
+            if (!badge) return;
 
-            // 1. Listen to Schedules Collection
-            const schedCol = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules_v2');
-            onSnapshot(schedCol, (snapshot) => {
-                if (!snapshot.metadata.fromCache) {
-                    isCloudReady = true;
-                    updateCloudStatusUI(true);
+            if (token) {
+                badge.textContent = "GitHub Write Token Active";
+                badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+            } else {
+                badge.textContent = "Token Not Set (Read/Local Only)";
+                badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+            }
+        }
+
+        window.pullFromGithubCloud = async function(manualToast = false) {
+            try {
+                const token = localStorage.getItem(GITHUB_TOKEN_KEY) || "";
+                const headers = { "Accept": "application/vnd.github+json" };
+                if (token) headers["Authorization"] = `Bearer ${token}`;
+
+                const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DATA_FILE}?t=${Date.now()}`;
+                const res = await fetch(apiUrl, { headers, cache: "no-store" });
+
+                if (res.status === 404) {
+                    // data.json not created yet in repo — portal still works cleanly with default data
+                    isCloudSynced = true;
+                    updateCloudStatusUI('connected', 'GitHub Cloud Ready');
+                    if (manualToast) showToast("Connected! Add a Token to initialize data.json.");
+                    return;
                 }
-                if (!snapshot.empty) {
-                    schedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalBackup();
-                }
+
+                if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+
+                const meta = await res.json();
+                githubFileSha = meta.sha;
+                const decodedStr = decodeBase64Unicode(meta.content);
+                const cloudData = JSON.parse(decodedStr);
+
+                if (Array.isArray(cloudData.schedules)) schedules = cloudData.schedules;
+                if (Array.isArray(cloudData.courses) && cloudData.courses.length) courses = cloudData.courses;
+                if (Array.isArray(cloudData.instructors) && cloudData.instructors.length) instructors = cloudData.instructors;
+                if (Array.isArray(cloudData.userAccounts) && cloudData.userAccounts.length) userAccounts = cloudData.userAccounts;
+                if (cloudData.dailyChecksMap) dailyChecksMap = cloudData.dailyChecksMap;
+
+                saveLocalBackup();
+                isCloudSynced = true;
+                updateCloudStatusUI('connected');
                 populateYearSelectors();
                 renderAllViews();
-            }, (err) => {
-                console.warn("Schedule listener offline/fallback:", err.message);
-                isCloudReady = false;
-                updateCloudStatusUI(false);
-            });
+                if (manualToast) showToast("Synced latest schedule from GitHub Cloud!");
+            } catch (err) {
+                console.warn("GitHub fetch fallback:", err.message);
+                updateCloudStatusUI('local');
+                if (manualToast) showToast("Could not reach GitHub API. Using cached data.");
+            }
+        };
 
-            // 2. Listen to Config Document (Courses, Instructors, Users)
-            const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'ogi_config', 'master');
-            onSnapshot(configDoc, (snap) => {
-                if (!snap.metadata.fromCache) {
-                    isCloudReady = true;
-                    updateCloudStatusUI(true);
-                }
-                if (snap.exists()) {
-                    const data = snap.data();
-                    if (Array.isArray(data.courses) && data.courses.length) courses = data.courses;
-                    if (Array.isArray(data.instructors) && data.instructors.length) instructors = data.instructors;
-                    if (Array.isArray(data.userAccounts) && data.userAccounts.length) userAccounts = data.userAccounts;
-                    saveLocalBackup();
-                } else if (!snap.metadata.fromCache) {
-                    setDoc(configDoc, { courses, instructors, userAccounts }).catch(() => {});
-                }
-                populateDropdowns();
-                renderSettingsLists();
-                renderAnalytics();
-            }, (err) => console.warn("Config listener offline/fallback:", err.message));
+        async function pushToGithubCloud(commitMsg = "Update OGI Training Schedule") {
+            saveLocalBackup();
+            const token = localStorage.getItem(GITHUB_TOKEN_KEY) || "";
+            if (!token) {
+                showToast("Saved locally! Add GitHub Token in Setup & Users to sync to all devices.");
+                return false;
+            }
 
-            // 3. Listen to Daily Checks Collection
-            const dcCol = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_daily_checks');
-            onSnapshot(dcCol, (snapshot) => {
-                snapshot.docs.forEach(d => {
-                    dailyChecksMap[d.id] = d.data();
+            updateCloudStatusUI('syncing');
+            try {
+                const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DATA_FILE}`;
+                const headers = {
+                    "Accept": "application/vnd.github+json",
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                };
+
+                // Fetch latest SHA first to avoid conflict
+                const checkRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: "no-store" });
+                if (checkRes.ok) {
+                    const checkJson = await checkRes.json();
+                    githubFileSha = checkJson.sha;
+                } else if (checkRes.status === 404) {
+                    githubFileSha = null;
+                }
+
+                const fullPayload = {
+                    updatedAt: new Date().toISOString(),
+                    schedules,
+                    courses,
+                    instructors,
+                    userAccounts,
+                    dailyChecksMap
+                };
+
+                const body = {
+                    message: commitMsg,
+                    content: encodeBase64Unicode(JSON.stringify(fullPayload, null, 2))
+                };
+                if (githubFileSha) body.sha = githubFileSha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: "PUT",
+                    headers,
+                    body: JSON.stringify(body)
                 });
-                saveLocalBackup();
-                renderDailyCheckBar();
-            }, (err) => console.warn("Daily check listener offline/fallback:", err.message));
+
+                if (!putRes.ok) {
+                    const errBody = await putRes.json().catch(() => ({}));
+                    throw new Error(errBody.message || `HTTP ${putRes.status}`);
+                }
+
+                const putJson = await putRes.json();
+                if (putJson.content && putJson.content.sha) {
+                    githubFileSha = putJson.content.sha;
+                }
+                updateCloudStatusUI('connected');
+                showToast("Synced to GitHub Cloud for all Instructors!");
+                return true;
+            } catch (err) {
+                console.error("GitHub push error:", err);
+                updateCloudStatusUI('local');
+                showToast(`Saved locally (GitHub sync error: ${err.message})`);
+                return false;
+            }
         }
+
+        window.saveGithubTokenConfig = async function(e) {
+            e.preventDefault();
+            const val = document.getElementById('github-token-input').value.trim();
+            if (!val) {
+                localStorage.removeItem(GITHUB_TOKEN_KEY);
+                updateTokenStatusBadge();
+                showToast("GitHub Token cleared.");
+                return;
+            }
+            localStorage.setItem(GITHUB_TOKEN_KEY, val);
+            updateTokenStatusBadge();
+            await pushToGithubCloud("Initialize OGI Cloud Data");
+        };
 
         // =========================================================
         // LOGIN & ROLE MANAGEMENT
@@ -988,11 +1084,11 @@
             roleBadge.textContent = lead ? "Section Lead • Edit Mode" : "Instructor • View Only";
             roleBadge.className = lead ? "text-[10px] font-bold text-teal-300 uppercase" : "text-[10px] font-semibold text-amber-300 uppercase";
 
-            // Show/hide edit buttons
             document.getElementById('btn-add-schedule').classList.toggle('hidden', !lead);
             document.getElementById('nav-settings').classList.toggle('hidden', !lead);
             document.getElementById('th-actions').classList.toggle('hidden', !lead);
             document.getElementById('lead-edit-hint').classList.toggle('hidden', !lead);
+            updateTokenStatusBadge();
         }
 
         // =========================================================
@@ -1345,32 +1441,15 @@
 
             closeScheduleModal();
 
-            // Update local state immediately so UI never blocks even if offline
             if (entryId) {
                 const idx = schedules.findIndex(s => s.id === entryId);
                 if (idx > -1) schedules[idx] = { id: entryId, ...payload };
             } else {
-                schedules.push({ id: `local_${Date.now()}`, ...payload });
+                schedules.push({ id: `s_${Date.now()}`, ...payload });
             }
-            saveLocalBackup();
-            renderAllViews();
 
-            try {
-                if (auth.currentUser) {
-                    const schedCol = collection(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules_v2');
-                    if (entryId && !entryId.startsWith('s') && !entryId.startsWith('local_')) {
-                        await updateDoc(doc(schedCol, entryId), payload);
-                    } else if (entryId && entryId.startsWith('s')) {
-                        await setDoc(doc(schedCol, entryId), payload);
-                    } else {
-                        await addDoc(schedCol, payload);
-                    }
-                }
-                showToast("Schedule saved!");
-            } catch (err) {
-                console.warn("Saved locally (cloud sync pending):", err.message);
-                showToast("Saved locally (Offline Mode)");
-            }
+            renderAllViews();
+            await pushToGithubCloud(`Update schedule: ${selectedYear} ${selectedWeek}`);
         };
 
         window.deleteScheduleEntry = async function() {
@@ -1379,18 +1458,8 @@
 
             closeScheduleModal();
             schedules = schedules.filter(s => s.id !== entryId);
-            saveLocalBackup();
             renderAllViews();
-
-            try {
-                if (auth.currentUser && !entryId.startsWith('local_')) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_schedules_v2', entryId));
-                }
-                showToast("Entry deleted.");
-            } catch (err) {
-                console.warn("Deleted locally (cloud sync pending):", err.message);
-                showToast("Entry deleted locally.");
-            }
+            await pushToGithubCloud(`Delete entry in ${selectedYear} ${selectedWeek}`);
         };
 
         // =========================================================
@@ -1434,18 +1503,8 @@
             dailyChecksMap[key][dayName] = person;
 
             closeDailyCheckModal();
-            saveLocalBackup();
             renderDailyCheckBar();
-
-            try {
-                if (auth.currentUser) {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_daily_checks', key), dailyChecksMap[key], { merge: true });
-                }
-                showToast(`Daily check updated for ${dayName}`);
-            } catch (err) {
-                console.warn("Daily check saved locally:", err.message);
-                showToast(`Saved locally for ${dayName}`);
-            }
+            await pushToGithubCloud(`Update daily check: ${selectedYear} ${selectedWeek}`);
         };
 
         // =========================================================
@@ -1702,20 +1761,9 @@
         // SETUP & USERS MANAGEMENT (SECTION LEAD ONLY)
         // =========================================================
         async function syncMasterConfig() {
-            saveLocalBackup();
             populateDropdowns();
             renderSettingsLists();
-            if (auth.currentUser) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ogi_config', 'master'), {
-                        courses,
-                        instructors,
-                        userAccounts
-                    });
-                } catch (err) {
-                    console.warn("Config saved locally (cloud sync pending):", err.message);
-                }
-            }
+            await pushToGithubCloud("Update OGI courses, instructors, or users");
         }
 
         function renderSettingsLists() {
@@ -1827,7 +1875,12 @@
         populateYearSelectors();
         populateWeekSelector();
         populateDropdowns();
-        initCloudConnection();
+        updateTokenStatusBadge();
+        pullFromGithubCloud(false);
+        // Auto-refresh from GitHub Cloud every 30 seconds so Instructors see updates automatically
+        setInterval(() => {
+            if (currentUser && !isSectionLead()) pullFromGithubCloud(false);
+        }, 30000);
     </script>
 </body>
 </html>
