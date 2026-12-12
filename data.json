@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T17:01:21.509Z",
+  "updatedAt": "2026-12-12T17:03:07.794Z",
   "schedules": [
     {
       "id": "s1",
@@ -277,6 +277,20 @@
       "course": "CSE",
       "instructor": "SNA / TC",
       "am": "P",
+      "pm": "P",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s_1797094983399",
+      "year": "2026",
+      "week": "Week 51",
+      "day": "THURSDAY",
+      "delegates": "3",
+      "room": "104",
+      "course": "T-FOET + CA-EBS (Shallow Water) &(TSBB)",
+      "instructor": "TH (D1 - TMZ, D2 - KH, H - HT)",
+      "am": "T",
       "pm": "P",
       "remarks": "",
       "highlightRemark": false
