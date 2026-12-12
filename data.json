@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T16:59:30.789Z",
+  "updatedAt": "2026-12-12T17:00:45.490Z",
   "schedules": [
     {
       "id": "s1",
@@ -250,6 +250,20 @@
       "instructor": "TMZ (D1 / TH, D2 / KH, H / HT)",
       "am": "T",
       "pm": "P",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s_1797094841653",
+      "year": "2026",
+      "week": "Week 51",
+      "day": "WEDNESDAY",
+      "delegates": "3",
+      "room": "102",
+      "course": "MS(IOSH)",
+      "instructor": "KM",
+      "am": "T",
+      "pm": "T",
       "remarks": "",
       "highlightRemark": false
     }
