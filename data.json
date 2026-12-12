@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T17:06:02.402Z",
+  "updatedAt": "2026-12-12T17:06:12.162Z",
   "schedules": [
     {
       "id": "s1",
@@ -409,7 +409,8 @@
       "MONDAY": "TC",
       "TUESDAY": "TH",
       "WEDNESDAY": "HT",
-      "THURSDAY": "SNA"
+      "THURSDAY": "SNA",
+      "FRIDAY": "TC"
     }
   }
 }
