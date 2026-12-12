@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T17:00:45.490Z",
+  "updatedAt": "2026-12-12T17:01:21.509Z",
   "schedules": [
     {
       "id": "s1",
@@ -264,6 +264,20 @@
       "instructor": "KM",
       "am": "T",
       "pm": "T",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s_1797094880797",
+      "year": "2026",
+      "week": "Week 51",
+      "day": "WEDNESDAY",
+      "delegates": "16",
+      "room": "101",
+      "course": "CSE",
+      "instructor": "SNA / TC",
+      "am": "P",
+      "pm": "P",
       "remarks": "",
       "highlightRemark": false
     }
