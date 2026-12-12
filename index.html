@@ -1283,7 +1283,18 @@
 
                         rowsHtml += `
                             <tr class="${rowBgClass} ${lead ? 'cursor-pointer hover:bg-teal-50/50' : ''} transition" ${lead ? `onclick="openScheduleModal('${entry.id}')"` : ''}>
-                                ${idx === 0 ? `<td rowspan="${combinedEntries.length}" class="p-3 align-top ${isThursday ? 'ogi-thursday-tint' : 'bg-white'}">${dateCellHtml}</td>` : ''}
+                                ${idx === 0 ? `
+                                    <td rowspan="${combinedEntries.length}" class="p-3 align-top ${isThursday ? 'ogi-thursday-tint' : 'bg-white'}">
+                                        ${dateCellHtml}
+                                        ${lead ? `
+                                            <button type="button" onclick="event.stopPropagation(); openScheduleModal(null, '${dayName}')"
+                                                class="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-teal-50 hover:bg-[#167a84] text-[#167a84] hover:text-white border border-teal-200 text-[10px] font-bold transition no-print"
+                                                title="Add another course row to ${dayName}">
+                                                <i class="fa-solid fa-plus"></i> Add Row
+                                            </button>
+                                        ` : ''}
+                                    </td>
+                                ` : ''}
                                 <td class="py-2 px-2 text-center font-extrabold text-slate-900">${entry.delegates || ''}</td>
                                 <td class="py-2 px-2 text-center font-extrabold text-[#167a84]">${entry.room || ''}</td>
                                 <td class="py-2 px-3 ${courseColor}">${entry.course}</td>
@@ -1292,10 +1303,15 @@
                                 <td class="py-2 px-2 text-center font-extrabold text-slate-900">${entry.pm || ''}</td>
                                 <td class="py-2 px-3 text-xs ${remarkColor}">${entry.remarks || ''}</td>
                                 ${lead ? `
-                                    <td class="py-2 px-2 text-center no-print" onclick="event.stopPropagation(); openScheduleModal('${entry.id}')">
-                                        <button class="text-slate-400 hover:text-[#167a84] p-1" title="Edit Entry">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
+                                    <td class="py-2 px-2 text-center no-print" onclick="event.stopPropagation()">
+                                        <div class="inline-flex items-center gap-1">
+                                            <button onclick="openScheduleModal('${entry.id}')" class="text-slate-400 hover:text-[#167a84] p-1" title="Edit this row">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                            <button onclick="openScheduleModal(null, '${entry.day}')" class="text-teal-600 hover:text-teal-800 p-1" title="Add another row to ${entry.day}">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                        </div>
                                     </td>
                                 ` : ''}
                             </tr>
