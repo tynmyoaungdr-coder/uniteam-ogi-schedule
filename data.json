@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T16:48:47.459Z",
+  "updatedAt": "2026-12-12T16:43:19.029Z",
   "schedules": [
     {
       "id": "s1",
@@ -167,6 +167,20 @@
       "am": "P",
       "pm": "P",
       "remarks": "All course checklists must be completed for Week 50.",
+      "highlightRemark": false
+    },
+    {
+      "id": "s_1797093798189",
+      "year": "2026",
+      "week": "Week 51",
+      "day": "MONDAY",
+      "delegates": "5",
+      "room": "104",
+      "course": "T-BOSIET / Safety Induction",
+      "instructor": "TH",
+      "am": "T",
+      "pm": "",
+      "remarks": "",
       "highlightRemark": false
     }
   ],
