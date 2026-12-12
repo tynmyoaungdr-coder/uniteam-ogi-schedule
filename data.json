@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T17:05:50.850Z",
+  "updatedAt": "2026-12-12T17:06:02.402Z",
   "schedules": [
     {
       "id": "s1",
@@ -408,7 +408,8 @@
     "2026_Week 51": {
       "MONDAY": "TC",
       "TUESDAY": "TH",
-      "WEDNESDAY": "HT"
+      "WEDNESDAY": "HT",
+      "THURSDAY": "SNA"
     }
   }
 }
