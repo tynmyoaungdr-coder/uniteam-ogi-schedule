@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T16:43:42.884Z",
+  "updatedAt": "2026-12-12T16:55:43.899Z",
   "schedules": [
     {
       "id": "s1",
@@ -180,6 +180,20 @@
       "instructor": "TH",
       "am": "T",
       "pm": "",
+      "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s_1797094540126",
+      "year": "2026",
+      "week": "Week 51",
+      "day": "MONDAY",
+      "delegates": "",
+      "room": "",
+      "course": "First Aid",
+      "instructor": "Dr. TMA",
+      "am": "",
+      "pm": "T/P",
       "remarks": "",
       "highlightRemark": false
     }
