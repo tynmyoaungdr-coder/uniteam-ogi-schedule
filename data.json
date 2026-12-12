@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T17:03:49.482Z",
+  "updatedAt": "2026-12-12T17:05:24.708Z",
   "schedules": [
     {
       "id": "s1",
@@ -307,6 +307,20 @@
       "am": "T",
       "pm": "T",
       "remarks": "",
+      "highlightRemark": false
+    },
+    {
+      "id": "s_1797095119999",
+      "year": "2026",
+      "week": "Week 51",
+      "day": "FRIDAY",
+      "delegates": "3",
+      "room": "102",
+      "course": "MS(IOSH)",
+      "instructor": "KM",
+      "am": "P",
+      "pm": "P",
+      "remarks": "No.5 - TH\nAll course checklists must be completed for Week-51",
       "highlightRemark": false
     }
   ],
